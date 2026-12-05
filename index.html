@@ -1,0 +1,1661 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BattleTech • Tactical Command v0.12</title><style>
+:root{color-scheme:dark;--bg:#0b141a;--panel:#12232b;--line:#30464e;--muted:#98adb3;--text:#edf4f2;--blue:#72d7df;--red:#ff8f70;--gold:#f4c978}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,sans-serif}button,select{font:inherit;background:#1c3039;color:var(--text);border:1px solid #3e5961;border-radius:7px;padding:9px 12px;cursor:pointer;min-height:38px}button:hover{background:#2c4a54}button:disabled{opacity:.35;cursor:default}button.on{border-color:var(--blue);background:#224951;color:#bffaff}button.primary{background:#c5dfce;color:#14291f;border-color:#c5dfce;font-weight:800}button.danger{border-color:#b3665b}header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;background:#102027}h1{font-size:20px;margin:0;letter-spacing:1.6px}small,.muted{color:var(--muted)}.eyebrow{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:2px}main{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:12px;padding:12px;max-width:1800px;margin:auto}.panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px}.bar .sp{flex:1}.quick{display:none}.mapwrap{position:relative;background:#25372e}.mapscroll{height:clamp(380px,63vh,720px);overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-color:#526b6a #16282b}.mapscroll svg{display:block;max-width:none;user-select:none;-webkit-user-select:none}.hex{cursor:pointer;stroke:#1e302b;stroke-width:1.15}.hex:hover{stroke:#f1e6bd;stroke-width:2.7}.unit{cursor:pointer}.maplegend{font-size:11px;color:#d4e1d8;display:flex;gap:13px;flex-wrap:wrap;padding:8px 10px;background:#1b302e}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}.team{display:grid;gap:5px}.u{display:grid;grid-template-columns:1fr auto;gap:4px;text-align:left;padding:8px;min-width:0}.u span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.u.dead{opacity:.42}.u small{font-size:10px}.health{height:4px;border-radius:3px;background:#243940;grid-column:1/-1;overflow:hidden}.health i{height:100%;display:block;background:#80d5bd}.section{padding:12px;border-bottom:1px solid var(--line)}.section h2{margin:0 0 8px;font-size:14px;color:#d3e5df}.section h3{margin:0;font-size:19px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.stat{background:#182e36;border:1px solid #314851;border-radius:6px;padding:8px}.stat b{display:block;font-size:20px}.stat small{font-size:11px}.actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.actions button{flex:1}.wide{width:100%;margin-top:8px}.weap{display:grid;grid-template-columns:auto 1fr auto;gap:7px;align-items:center;border-bottom:1px solid #2c4249;padding:8px 0;font-size:12px}.weap input{width:19px;height:19px;accent-color:#7ac9cf}.weap small{display:block}.weap.off{opacity:.5}.log{max-height:170px;overflow:auto;font-size:12px;line-height:1.6;padding:8px 12px;color:#c7d6d5}.log div{border-bottom:1px solid #263d43;padding:3px 0}.record{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.rec{font-size:11px;display:flex;justify-content:space-between;background:#1a2c34;padding:4px 6px;border-radius:4px}.note{font-size:11px;line-height:1.5;color:#abb9ba}.status{font-size:13px;padding:10px 12px;background:#182d32;border-bottom:1px solid #344e51;min-height:46px}.topright{text-align:right}.unitname{font-size:10px;font-weight:bold;paint-order:stroke;stroke:#0c161b;stroke-width:3px;fill:#f0f6ef}.pulse{animation:pulse .6s ease-out}@keyframes pulse{from{opacity:.2}to{opacity:1}}details summary{cursor:pointer;font-weight:600}dialog{max-width:min(540px,94vw);border:1px solid #587076;border-radius:12px;background:#12232b;color:#edf4f2}dialog::backdrop{background:#0009}.setupgrid{display:grid;gap:8px}.setupgrid select{width:100%}@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:7px;gap:8px}.quick{display:flex;flex-wrap:wrap;gap:5px;padding:7px;background:#15272f}.quick button{padding:6px 8px;flex:1;min-height:34px}.quick .qnote{flex:0 0 100%;font-size:11px;color:#adc4c4}header{padding:10px}h1{font-size:16px}.mapscroll{height:48vh;min-height:275px}.section{padding:10px}.sides{padding:8px}.bar{padding:7px}.bar button{padding:6px 9px}.topright{font-size:11px}.unitname{font-size:9px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
+</style></head><body><header><div><div class="eyebrow">CLASSIC TABLETOP • DEVELOPMENT BUILD</div><h1>BATTLETECH / TACTICAL COMMAND</h1><small>v0.12 • River crossing • unofficial fan prototype</small></div><div class="topright"><b id="round"></b><br><small id="phase"></small></div></header><main id="battle" hidden><div><section class="panel"><div class="status" id="status" aria-live="polite"></div><div class="bar"><button id="fit">Fit</button><button id="minus" aria-label="Zoom out">−</button><span id="zoomText">100%</span><button id="plus" aria-label="Zoom in">+</button><button id="focus">Focus Mech</button><span class="sp"></span><button id="new">New battle</button></div><div class="quick" id="quick"></div><div class="mapwrap"><div class="mapscroll" id="scroll"><svg id="map" viewBox="0 0 1300 575" role="img" aria-label="Hex battlefield"></svg></div><div class="maplegend"><span><i class="dot" style="background:#5a7945"></i>Light woods</span><span><i class="dot" style="background:#314f35"></i>Heavy woods</span><span><i class="dot" style="background:#417a8a"></i>Water</span><span><i class="dot" style="background:#72d7df"></i>Walk</span><span><i class="dot" style="background:#e8bd70"></i>Run</span><span><i class="dot" style="background:#d2a4ff"></i>Jump</span><span>Drag / scroll to pan</span></div></div><div class="sides" id="teams"></div></section><section class="panel" style="margin-top:10px"><div class="bar"><b>Combat log</b><small>Latest events first</small></div><div class="log" id="log"></div></section></div><aside class="panel" id="command"></aside></main><section id="setup" class="panel" style="max-width:540px;margin:14px auto;padding:16px"><h2>Assemble your lance</h2><p class="muted">Choose 3–5 units. Opponent mirrors your lance for equal tonnage and Battle Value. Default pilots: Gunnery 4 / Piloting 5.</p><div class="row"><label for="count">Lance size</label><select id="count"><option>3</option><option selected>4</option><option>5</option></select></div><div class="setupgrid" id="choices" style="margin:12px 0"></div><p id="total"></p><div class="actions"><button id="cancel" hidden>Return to battle</button><button class="primary" id="begin">Deploy</button></div></section>
+<div id="startup-error" role="alert" style="margin:12px;color:#ffb19c">Loading game engine… If this message remains, this preview does not execute the game script.</div><script>window.addEventListener("error",function(e){document.getElementById("startup-error").textContent="Game error: "+e.message;document.getElementById("startup-error").hidden=false;});</script><script>const dirs=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+const key=(q,r)=>`${q},${r}`;
+const distance=(a,b)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs(a.q+a.r-b.q-b.r));
+function odds(n){let hits=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)hits+=+(a+b>=n);return hits/36;}
+function heatEffects(h){return {mp:Math.min(5,Math.floor(Math.max(0,h)/5)),attack:h>=24?4:h>=17?3:h>=13?2:h>=8?1:0,shutdown:h>=30?13:h>=26?10:h>=22?8:h>=18?6:h>=14?4:0,ammo:h>=28?8:h>=23?6:h>=19?4:0};}
+function immobile(u){return !!(u.dead||u.shutdown||u.unconscious||(u.st&&u.st.slice(4).every(x=>!x)));}
+function movement(u){let hips=(u.legHits||[]).filter(h=>h.includes('Hip')).length,act=(u.legHits||[]).flat().filter(h=>h!=='Hip').length,missing=u.st?Number(!u.st[6])+Number(!u.st[7]):0;let base=hips>=2?0:hips===1?Math.ceil(u.walk/2):u.walk;let walk=Math.max(0,(missing===2?0:missing===1?1:base-act)-heatEffects(u.heat).mp),run=missing?0:Math.ceil(walk*1.5),jump=missing===2?0:u.jump;if(immobile(u))return {walk:0,run:0,jump:0};if(u.gyroHits>=2)return {walk:Math.min(1,walk),run:0,jump:0};if(u.prone)jump=0;let spent=u.standSpent||0;return {walk:u.standMode==='run'?0:Math.max(0,walk-spent),run:u.standMode==='walk'?0:Math.max(0,run-spent),jump:u.standMode?0:jump};}
+function moveHeat(mode,steps=0){return ({hold:0,walk:1,run:2,jump:Math.max(3,steps)})[mode];}
+function targetModifier(steps,jump=false){return (steps>=25?6:steps>=18?5:steps>=10?4:steps>=7?3:steps>=5?2:steps>=3?1:0)+Number(jump);}
+// AGoAC pp. 37–39: depth-one water submerges only leg sinks while standing.
+function coolingCapacity(u,tile){let base=u.cool||0;if(tile?.terrain!=='water')return base;let depth=tile.depth??Math.max(1,-(tile.elevation||0));if(depth<1)return base;let submerged=depth>=2||u.prone?base:(u.slots||[]).slice(6,8).flat().filter(s=>s?.label==='Heat Sink'&&!s.hit).length;return base+Math.min(6,base,submerged);}
+function projectedHeat(u,mode='hold',steps=0,weaponHeat=0,tile){return Math.max(0,u.heat+moveHeat(mode,steps)+weaponHeat+(u.standHeat||0)+(u.shutdown?0:5*(u.engineHits||0))-coolingCapacity(u,tile));}
+// The board's water depth is also a negative ground level on the current map.
+const terrainDepth=h=>h?.terrain==='water'?(h.depth??Math.max(0,-(h.elevation||0))):0;
+const terrainLevel=h=>h?.elevation??-terrainDepth(h);
+function availableJump(u,tile){let n=movement(u).jump,d=terrainDepth(tile);if(d>=2||d&&u.prone)return 0;if(d===1)n-= (u.slots||[]).slice(6,8).flat().filter(s=>s?.label==='Jump Jet'&&!s.hit).length;return Math.max(0,n);}
+// Last continuous forward/backward segment determines TMM (AGoAC p.16).
+function segmentSteps(previous,sign){return previous.sign&&previous.sign!==sign?1:previous.steps+1;}
+function paths(u,tiles,occupied=new Set(),mode='walk'){
+ const max=mode==='jump'?availableJump(u,tiles.get(key(u.q,u.r))):movement(u)[mode],out=new Map(),start={q:u.q,r:u.r,face:u.face,cost:0,steps:0,sign:0,path:[],mode};
+ if(immobile(u)||u.standMode&&u.standMode!==mode)return out;
+ if(mode==='jump'){
+  if(!max)return out;
+  // Visit only hexes along shortest routes. Overflight ignores units and woods,
+  // but the ground level may not exceed starting level + available Jumping MP.
+  const ceiling=terrainLevel(tiles.get(key(u.q,u.r)))+max,front=[start],seen=new Set([key(u.q,u.r)]);
+  out.set(key(u.q,u.r),Array.from({length:6},(_,i)=>({...start,face:(u.face+i)%6,cost:1})));
+  for(let i=0;i<front.length;i++){let p=front[i];if(p.cost>=max)continue;for(let i=0;i<6;i++){let [dq,dr]=dirs[(u.face+i)%6],q=p.q+dq,r=p.r+dr,k=key(q,r),h=tiles.get(k),d=p.cost+1;if(!h||seen.has(k)||distance(u,h)!==d||terrainLevel(h)>ceiling)continue;seen.add(k);let next={...start,q,r,cost:d,steps:d,path:[...p.path,h]};front.push(next);if(!occupied.has(k))out.set(k,Array.from({length:6},(_,i)=>({...next,face:(u.face+i)%6})));}}
+  return out;
+ }
+ const todo=u.freeFacing&&!u.prone?Array.from({length:6},(_,i)=>({...start,face:(u.face+i)%6})): [start],seen=new Set();while(todo.length){todo.sort((a,b)=>a.cost-b.cost);const p=todo.shift(),id=`${key(p.q,p.r)},${p.face}`;if(seen.has(id))continue;seen.add(id);const k=key(p.q,p.r);if(!out.has(k))out.set(k,[]);out.get(k).push(p);if(p.cost>=max)continue;
+ for(const turn of [-1,1])todo.push({...p,face:(p.face+turn+6)%6,cost:p.cost+1});
+ if(u.prone||u.gyroHits>=2)continue;
+ for(const sign of mode==='walk'?[1,-1]:[1]){const d=dirs[p.face],q=p.q+d[0]*sign,r=p.r+d[1]*sign,h=tiles.get(key(q,r)),from=tiles.get(k);if(!h||occupied.has(key(q,r)))continue;const elevation=Math.abs(terrainLevel(h)-terrainLevel(from)),depth=terrainDepth(h);if(elevation>2||sign<0&&elevation||depth&&mode==='run')continue;const cost=p.cost+1+(h.terrain==='woods'?1:h.terrain==='heavy'?2:depth>=2?3:depth===1?1:0)+elevation,steps=segmentSteps(p,sign);if(cost<=max)todo.push({...p,q,r,cost,sign,steps,path:[...p.path,{q,r,face:p.face,steps,sign}]});}
+ }return out;
+}
+class MoveOrder{constructor(u,tiles,occupied){this.unit=u;this.ranges=Object.fromEntries(['walk','run','jump'].map(m=>[m,paths(u,tiles,occupied,m)]));this.preview=null;this.committed=false;} select(q,r,mode,face){if(this.committed)throw Error('Already committed');const options=this.ranges[mode]?.get(key(q,r));const p=face===undefined?options?.[0]:options?.find(x=>x.face===face);if(!p)return false;this.preview={...p,path:p.path.map(h=>({...h}))};return true;} undo(){if(this.committed)return false;this.preview=null;return true;} confirm(){if(this.committed)throw Error('Already committed');const p=this.preview;this.committed=true;if(p&&(p.cost>0||this.unit.freeFacing))Object.assign(this.unit,{q:p.q,r:p.r,face:p.face,steps:p.steps,mode:p.mode});else Object.assign(this.unit,{steps:0,mode:this.unit.standMode||'hold'});return p;}}
+
+// Armor order H CT LT RT LA RA LL RL, rear CT LT RT. AGoAC pages 2–16.
+const catalog=[
+['Locust LCT-1E',20,8,0,10,[8,10,8,8,4,4,8,8],[2,2,2],553,'ML:RA SL:RA ML:LA SL:LA','',2],
+['Locust LCT-1V',20,8,0,10,[8,10,8,8,4,4,8,8],[2,2,2],432,'ML:CT MG:RA MG:LA','MG:CT:200',3],
+['Commando COM-2D',25,6,0,10,[6,8,6,6,6,6,8,8],[4,3,3],541,'SRM6:CT SRM4:RA ML:LA','SRM6:LT:15 SRM4:RT:25',4],
+['Commando COM-3A',25,6,0,10,[4,6,4,4,4,4,6,6],[4,3,3],540,'SRM6:CT FL:RA SRM6:RA ML:LA','SRM6:RT:15',5],
+['Griffin GRF-1N',55,5,5,12,[9,20,20,20,14,14,18,18],[7,6,6],1272,'LRM10:RT PPC:RA','LRM10:RT:12 LRM10:RT:12',6],
+['Griffin GRF-1S',55,5,5,16,[9,20,20,20,14,14,18,18],[7,6,6],1253,'LRM5:LT LL:RA ML:RA ML:RA','LRM5:RT:24',7],
+['Shadow Hawk SHD-2H',55,5,3,12,[9,23,18,18,16,16,16,16],[8,6,6],1064,'SRM2:H LRM5:RT AC5:LT ML:RA','SRM2:CT:50 LRM5:RT:24 AC5:LT:20',8],
+['Wolverine WVR-6M',55,5,5,14,[9,25,20,20,18,18,19,19],[8,6,6],1291,'ML:H SRM6:LT LL:RA ML:RA','SRM6:RT:15',9],
+['Wolverine WVR-6R',55,5,5,12,[8,20,20,20,16,16,16,16],[8,6,6],1101,'ML:H SRM6:LT AC5:RA','SRM6:LT:15 AC5:RA:20',10],
+['Catapult CPLT-C1',65,4,4,15,[9,24,19,19,13,13,18,18],[11,8,8],1399,'ML:CT ML:CT ML:RT ML:LT LRM15:RA LRM15:LA','LRM15:LT:8 LRM15:RT:8',11],
+['Catapult CPLT-K2',65,4,0,20,[9,24,20,20,18,18,20,20],[11,8,8],1319,'MG:RT ML:RT MG:LT ML:LT PPC:RA PPC:LA','MG:CT:200',12],
+['Thunderbolt TDR-5S',65,4,0,15,[9,30,24,24,20,20,29,29],[11,6,6],1335,'LRM15:RT SRM2:RT ML:LT ML:LT ML:LT LL:RA MG:LA MG:LA','LRM15:CT:8 LRM15:CT:8 SRM2:RT:50 MG:LA:200',13],
+['Thunderbolt TDR-5SE',65,4,4,17,[9,30,24,24,20,20,29,29],[11,6,6],1414,'LRM10:LT ML:LT ML:LT ML:LT LL:RA','LRM10:CT:12 LRM10:CT:12',14],
+['Awesome AWS-8Q',80,3,0,28,[9,30,24,24,24,24,33,33],[19,10,10],1605,'SL:H PPC:RT PPC:LT PPC:RA','',15],
+['BattleMaster BLR-1G',85,4,0,18,[9,40,28,28,24,24,26,26],[11,8,8],1519,'ML:RT ML:RT ML:RT:R ML:LT ML:LT ML:LT:R SRM6:LT PPC:RA MG:LA MG:LA','MG:LT:200 SRM6:LT:15 SRM6:LT:15',16],
+// Unverified Atlas excluded from the playable selection.
+['Atlas AS7-D',100,3,0,20,[9,47,32,32,34,34,41,41],[14,10,10],1897,'AC20:RT LRM20:LT SRM6:LT ML:RA ML:LA ML:CT:R ML:CT:R','AC20:RT:5 AC20:RT:5 LRM20:LT:6 LRM20:LT:6 SRM6:LT:15',0]
+];
+const structure={20:[3,6,5,5,3,3,4,4],25:[3,8,6,6,4,4,6,6],55:[3,18,13,13,9,9,13,13],65:[3,21,15,15,10,10,15,15],80:[3,25,17,17,13,13,17,17],85:[3,27,18,18,14,14,18,18],100:[3,31,21,21,17,17,21,21]};
+const weapons={ML:['Medium laser',5,3,0,3,6,9,0],SL:['Small laser',3,1,0,1,2,3,0],LL:['Large laser',8,8,0,5,10,15,0],FL:['Flamer',2,3,0,1,2,3,0],MG:['Machine gun',2,0,0,1,2,3,0],PPC:['PPC',10,10,3,6,12,18,0],AC5:['AC/5',5,1,3,6,12,18,0],AC20:['AC/20',20,7,0,3,6,9,0],SRM2:['SRM 2',2,2,0,3,6,9,2],SRM4:['SRM 4',2,3,0,3,6,9,4],SRM6:['SRM 6',2,4,0,3,6,9,6],LRM5:['LRM 5',1,2,6,7,14,21,5],LRM10:['LRM 10',1,4,6,7,14,21,10],LRM15:['LRM 15',1,5,6,7,14,21,15],LRM20:['LRM 20',1,6,6,7,14,21,20]};
+
+const printedSlots=[
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Roll Again",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Roll Again",
+"Roll Again"
+],
+[
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Medium Laser",
+"Small Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Medium Laser",
+"Small Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Roll Again",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Medium Laser",
+"Ammo (Machine Gun) 200"
+],
+[
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Machine Gun",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Machine Gun",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Roll Again",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"SRM 6",
+"SRM 6"
+],
+[
+"Heat Sink",
+"Heat Sink",
+"Ammo (SRM 6) 15",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Heat Sink",
+"Heat Sink",
+"Ammo (SRM 4) 25",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Medium Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"SRM 4",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Roll Again",
+"Roll Again"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Roll Again",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"SRM 6",
+"SRM 6"
+],
+[
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Ammo (SRM 6) 15",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Medium Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"SRM 6",
+"SRM 6",
+"Flamer",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Roll Again",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Heat Sink",
+"Jump Jet"
+],
+[
+"Jump Jet",
+"Jump Jet",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Jump Jet",
+"Jump Jet",
+"LRM 10",
+"LRM 10",
+"Ammo (LRM 10) 12",
+"Ammo (LRM 10) 12",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"PPC",
+"PPC",
+"PPC",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Roll Again",
+"Roll Again"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Heat Sink",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Jump Jet",
+"Roll Again"
+],
+[
+"Jump Jet",
+"Jump Jet",
+"LRM 5",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Jump Jet",
+"Jump Jet",
+"Ammo (LRM 5) 24",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Large Laser",
+"Large Laser",
+"Medium Laser",
+"Medium Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"SRM 2",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Jump Jet",
+"Ammo (SRM 2) 50"
+],
+[
+"Jump Jet",
+"AC/5",
+"AC/5",
+"AC/5",
+"AC/5",
+"Ammo (AC/5) 20",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Heat Sink",
+"Jump Jet",
+"LRM 5",
+"Ammo (LRM 5) 24",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Medium Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Roll Again",
+"Roll Again"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Medium Laser",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Jump Jet",
+"Roll Again"
+],
+[
+"Jump Jet",
+"Jump Jet",
+"SRM 6",
+"SRM 6",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Heat Sink",
+"Jump Jet",
+"Jump Jet",
+"Ammo (SRM 6) 15",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Large Laser",
+"Large Laser",
+"Medium Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Roll Again"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Medium Laser",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Jump Jet",
+"Roll Again"
+],
+[
+"SRM 6",
+"SRM 6",
+"Ammo (SRM 6) 15",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Heat Sink",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"AC/5",
+"AC/5",
+"AC/5",
+"AC/5",
+"Ammo (AC/5) 20",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Jump Jet",
+"Jump Jet"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Jump Jet",
+"Jump Jet"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Heat Sink",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Medium Laser",
+"Medium Laser"
+],
+[
+"Jump Jet",
+"Jump Jet",
+"Medium Laser",
+"Ammo (LRM 15) 8",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Jump Jet",
+"Jump Jet",
+"Medium Laser",
+"Ammo (LRM 15) 8",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"LRM 15",
+"LRM 15",
+"LRM 15",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"LRM 15",
+"LRM 15",
+"LRM 15",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Roll Again",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Heat Sink",
+"Ammo (Machine Gun) 200"
+],
+[
+"Heat Sink",
+"Heat Sink",
+"Medium Laser",
+"Machine Gun",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Heat Sink",
+"Heat Sink",
+"Heat Sink",
+"Medium Laser",
+"Machine Gun",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"PPC",
+"PPC",
+"PPC",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"PPC",
+"PPC",
+"PPC",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Heat Sink",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Ammo (LRM 15) 8",
+"Ammo (LRM 15) 8"
+],
+[
+"Medium Laser",
+"Medium Laser",
+"Medium Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"LRM 15",
+"LRM 15",
+"LRM 15",
+"SRM 2",
+"Ammo (SRM 2) 50",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Machine Gun",
+"Machine Gun",
+"Ammo (Machine Gun) 200",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Large Laser",
+"Large Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Roll Again",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Ammo (LRM 10) 12",
+"Ammo (LRM 10) 12"
+],
+[
+"Jump Jet",
+"Jump Jet",
+"LRM 10",
+"LRM 10",
+"Medium Laser",
+"Medium Laser",
+"Medium Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Heat Sink",
+"Heat Sink",
+"Heat Sink",
+"Jump Jet",
+"Jump Jet",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Large Laser",
+"Large Laser",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Small Laser",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Heat Sink",
+"Heat Sink",
+"Heat Sink",
+"Heat Sink",
+"Heat Sink",
+"PPC",
+"PPC",
+"PPC",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Heat Sink",
+"Heat Sink",
+"Heat Sink",
+"PPC",
+"PPC",
+"PPC",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Heat Sink",
+"Heat Sink",
+"Heat Sink",
+"Heat Sink",
+"Heat Sink",
+"PPC",
+"PPC",
+"PPC",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+]
+],
+[
+[
+"Life Support",
+"Sensors",
+"Cockpit",
+"Roll Again",
+"Sensors",
+"Life Support"
+],
+[
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Gyro",
+"Gyro",
+"Gyro",
+"Gyro",
+"Fusion Engine",
+"Fusion Engine",
+"Fusion Engine",
+"Roll Again",
+"Roll Again"
+],
+[
+"SRM 6",
+"SRM 6",
+"Medium Laser",
+"Medium Laser",
+"Medium Laser (R)",
+"Ammo (Machine Gun) 200",
+"Ammo (SRM 6) 15",
+"Ammo (SRM 6) 15",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Heat Sink",
+"Medium Laser",
+"Medium Laser",
+"Medium Laser (R)",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"Machine Gun",
+"Machine Gun",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Shoulder",
+"Upper Arm Actuator",
+"Lower Arm Actuator",
+"Hand Actuator",
+"PPC",
+"PPC",
+"PPC",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again",
+"Roll Again"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+],
+[
+"Hip",
+"Upper Leg Actuator",
+"Lower Leg Actuator",
+"Foot Actuator",
+"Heat Sink",
+"Heat Sink"
+]
+]
+];
+
+const loc=['H','CT','LT','RT','LA','RA','LL','RL'];
+const d6=()=>1+Math.floor(Math.random()*6),roll=()=>d6()+d6();
+function makeUnit(n,side,i,q,r){let [name,tons,walk,jump,cool,armor,rear,bv,load,ammo,page]=catalog[n];let u={id:side+i,name,tons,walk,jump,cool,armor:[...armor],rear:[0,...rear,0,0,0,0],st:[...structure[tons]],bv,page,q,r,side,i,face:side==='P'?0:3,heat:0,steps:0,mode:'hold',shutdown:false,dead:false,engineHits:0,weap:load.split(' ').map((x,j)=>{let [w,l,b]=x.split(':');return {w,l,b:!!b,j,broken:false}}),ammo:ammo?ammo.split(' ').map(x=>{let [w,l,n]=x.split(':');return {w,l,n:+n}}):[]};u.slots=makeSlots(n,u);u.events=[];u.pilotWounds=0;u.prone=false;u.unconscious=false;u.round=0;u.standHeat=0;u.standSpent=0;u.supportArm="LA";u.sensorHits=0;u.gyroHits=0;u.lifeSupportHits=0;u.legHits=[[],[]];return u;}
+function heading(a,b){let best=0,v=-Infinity;let x=b.q-a.q,y=b.r-a.r;for(let i=0;i<6;i++){let [q,r]=dirs[i],dot=x*q+y*r+(x*r+y*q)/2;if(dot>v){best=i;v=dot}}return best;}
+// Firing arcs use exact 60-degree rays, not the nearest hexside. Positive rotation is clockwise.
+function firingArc(a,b,facing=a.face){let q=b.q-a.q,r=b.r-a.r;for(let i=0;i<(facing+6)%6;i++)[q,r]=[q+r,-q];if(!q&&!r)return null;if(q>=0&&q+r>=0)return 'front';if(r>0&&q+r>=0)return 'right';if(r<0&&q>=0)return 'left';return 'rear';}
+function weaponArc(a,b,w,tw=0){let leg=['LL','RL'].includes(w.l),arc=firingArc(a,b,a.face+(leg?0:tw));return w.b?arc==='rear':arc==='front'||w.l==='LA'&&arc==='left'||w.l==='RA'&&arc==='right';}
+// Incoming hit zones cross hex edges, not the outgoing firing-arc rays (AGoAC p. 22).
+// On an exact vertex, use the already-selected LOS path's neighboring hex.
+function attackZone(a,b,path=null){let q=a.q-b.q,r=a.r-b.r,dots=dirs.map(([x,y])=>2*q*x+2*r*y+q*y+r*x),max=Math.max(...dots),choices=dots.map((d,i)=>d===max?i:-1).filter(i=>i>=0);let f=choices[0];if(choices.length>1&&path){for(let j=path.length-1;j>=0;j--){let [x,y]=path[j],k=dirs.findIndex(([dx,dy])=>b.q+dx===x&&b.r+dy===y);if(choices.includes(k)){f=k;break;}}}let rel=(f-b.face+6)%6;return rel===3?'rear':rel===2?'right':rel===4?'left':'front';}
+// AGoAC pp. 13–14, 17, 19. Axial hex cells are intersections of three strips.
+// Cache relative geometry; terrain and posture are evaluated anew each call.
+const traceCache=new Map(),losLocks=new WeakMap();
+function linePaths(a,b){let dq=b.q-a.q,dr=b.r-a.r,k=key(dq,dr),cached=traceCache.get(k);if(!cached){let left=[],right=[],eps=1e-9;for(let q=Math.min(0,dq)-1;q<=Math.max(0,dq)+1;q++)for(let r=Math.min(0,dr)-1;r<=Math.max(0,dr)+1;r++){if(q===0&&r===0||q===dq&&r===dr)continue;let lo=0,hi=1,edge=false,valid=true;for(let [x,y] of [[2,1],[1,2],[1,-1]]){let v=x*dq+y*dr,c=x*q+y*r;if(!v){if(Math.abs(c)>1){valid=false;break;}if(Math.abs(c)===1)edge=true;}else{let u=(c-1)/v,w=(c+1)/v;lo=Math.max(lo,Math.min(u,w));hi=Math.min(hi,Math.max(u,w));}}if(!valid||lo>hi+eps)continue;let h={q,r,t:lo},side=dq*r-dr*q;if(!edge||side>=0)left.push(h);if(!edge||side<=0)right.push(h);}let sort=(a,b)=>a.t-b.t||a.q-b.q||a.r-b.r;left.sort(sort);right.sort(sort);cached=[left,right];if(JSON.stringify(left)===JSON.stringify(right))cached=[left];traceCache.set(k,cached);}return cached.map(path=>path.map(h=>[a.q+h.q,a.r+h.r]));}
+function line(a,b){return linePaths(a,b)[0];}
+function waterDepth(h){return h?.terrain==='water'?(h.depth??Math.max(0,-(h.elevation||0))):0;}
+function groundLevel(h){return h?.terrain==='water'?(h.depth!==undefined?(h.elevation??-h.depth):-(waterDepth(h))):(h?.elevation||0);}
+function submerged(u,h){return waterDepth(h)>=(u.prone?1:2);}
+function losLevel(u,h){return groundLevel(h)+(u.prone?1:2);}
+function woodsPoints(h){return h?.terrain==='woods'?1:h?.terrain==='heavy'?2:0;}
+function evaluateLOS(a,b,tiles,path){let from=tiles.get(key(a.q,a.r)),to=tiles.get(key(b.q,b.r)),al=losLevel(a,from),bl=losLevel(b,to),woods=0,partial=!b.prone&&waterDepth(to)===1,reason=null;let targetWoods=woodsPoints(to);if(submerged(a,from)||submerged(b,to))reason='Fully submerged Mech';for(let [q,r] of path){if(reason)break;let h=tiles.get(key(q,r));if(!h)continue;let lev=groundLevel(h),adjA=distance(a,{q,r})===1,adjB=distance(b,{q,r})===1,intervenes=z=>z>=al&&z>=bl||adjA&&z>=al||adjB&&z>=bl;if(intervenes(lev)){reason=h.terrain==='water'?'Intervening water':'Intervening elevation';break;}let w=woodsPoints(h);if(w&&intervenes(lev+2))woods+=w;if(adjB&&!b.prone&&!h.bridge&&lev===groundLevel(to)+1&&al<=bl)partial=true;}if(!reason&&woods>=3)reason='Intervening woods';return {blocked:!!reason,reason,woods,targetWoods,partial,modifier:reason?99:woods+targetWoods+Number(partial),path};}
+// The first actual firing declaration locks the defender's chosen path for both directions.
+// Before a declaration, preview the defender-optimal choice; ties use stable coordinate order.
+function pairKey(a,b){return [key(a.q,a.r),key(b.q,b.r)].sort().join('|');}
+function pathKey(p){return p.map(([q,r])=>key(q,r)).sort().join('|');}
+function clearLOSLocks(tiles){losLocks.delete(tiles);}
+function losDetails(a,b,tiles){let candidates=linePaths(a,b).map(p=>evaluateLOS(a,b,tiles,p)),locked=losLocks.get(tiles)?.get(pairKey(a,b));if(locked!==undefined){let c=candidates.find(c=>pathKey(c.path)===locked);if(c)return {...c,split:candidates.length>1,locked:true};}candidates.sort((x,y)=>y.modifier-x.modifier||Number(y.partial)-Number(x.partial)||pathKey(x.path).localeCompare(pathKey(y.path)));return {...candidates[0],split:candidates.length>1,locked:false};}
+function lockLOS(a,b,tiles){let info=losDetails(a,b,tiles);if(info.split&&!info.locked){let m=losLocks.get(tiles);if(!m){m=new Map();losLocks.set(tiles,m);}m.set(pairKey(a,b),pathKey(info.path));}return info;}
+function cover(a,b,tiles){return losDetails(a,b,tiles).modifier;}
+function shotNumber(a,b,w,tiles,tw=0){let v=weapons[w.w],d=distance(a,b),leg=['LL','RL'].includes(w.l),c=cover(a,b,tiles);if(![-1,0,1].includes(tw)||leg&&(waterDepth(tiles.get(key(a.q,a.r)))===1||losDetails(b,a,tiles).partial)||immobile(a)||a.prone&&(tw!==0||!a.st[4]||!a.st[5]||w.l===a.supportArm||w.l==='LL'||w.l==='RL')||a.sensorHits>=2||d===0||w.broken||a.st[loc.indexOf(w.l)]<=0||d>v[6]||c>=99||!weaponArc(a,b,w,tw)||(v[7]||w.w.startsWith('AC')||w.w==='MG')&&!a.ammo.some(x=>x.w===w.w&&x.n>0))return 99;return Math.max(2,4+({hold:0,walk:1,run:2,jump:3}[a.mode]||0)+targetModifier(b.steps,b.mode==='jump')-(immobile(b)?4:0)+(a.prone?2:0)+(b.prone?(d===1?-2:1):0)+heatEffects(a.heat).attack+(a.sensorHits?2:0)+armPenalty(a,w)+c+(d<=v[4]?0:d<=v[5]?2:4)+(v[3]&&d<=v[3]?v[3]-d+1:0));}
+function armPenalty(u,w){if(w.l!=='LA'&&w.l!=='RA')return 0;let row=u.slots?.[loc.indexOf(w.l)]||[];if(row.some(s=>s?.hit&&s.label==='Shoulder'))return 4;return row.filter(s=>s?.hit&&['Upper Arm Actuator','Lower Arm Actuator'].includes(s.label)).length;}
+function bestTwist(a,b,tiles){return [0,-1,1].sort((x,y)=>a.weap.reduce((s,w)=>s+(odds(shotNumber(a,b,w,tiles,y))-odds(shotNumber(a,b,w,tiles,x)))*weapons[w.w][1]*(weapons[w.w][7]||1),0))[0];}
+const table={front:[1,5,5,7,3,1,2,6,4,4,0],right:[3,7,5,5,7,3,1,2,4,6,0],left:[2,6,4,4,6,2,1,3,5,7,0]};
+// Slot names/order transcribed directly from AGoAC record sheets, p. 2–16.
+const slotSize={LL:2,PPC:3,AC5:4,AC20:10,LRM10:2,LRM15:3,LRM20:5,SRM6:2};
+function makeSlots(n,u){const rows=printedSlots[n];if(!rows)return null;const usedW=new Set(),usedA=new Set();return rows.map((row,i)=>{let pending=null;return row.map(label=>{let s={label,hit:false};if(label==='Roll Again')return null;let m=label.match(/^Ammo \((.+)\) (\d+)$/);if(m){let a=u.ammo.findIndex((a,j)=>!usedA.has(j)&&a.l===loc[i]&&weapons[a.w][0].toLowerCase()===m[1].toLowerCase()&&a.n===+m[2]);if(a<0)throw Error('Ammo slot mismatch '+u.name+' '+label);usedA.add(a);s.ammo=a;return s;}
+let w=u.weap.findIndex((w,j)=>!usedW.has(j)&&w.l===loc[i]&&(weapons[w.w][0]+(w.b?' (R)':'')).toLowerCase()===label.toLowerCase());if(pending&&pending.label===label){s.weapon=pending.j;if(--pending.left===0)pending=null;}else if(w>=0){usedW.add(w);s.weapon=w;let left=(slotSize[u.weap[w].w]||1)-1;if(left)pending={label,j:w,left};}return s;});});}
+const transferLocation=i=>i===4||i===6?2:i===5||i===7?3:i===2||i===3?1:null;
+function beginDamagePhase(u){u.critStart=u.slots?.map(row=>row.some(s=>s&&!s.hit));u.events=[];u.phaseDamage=0;u.phasePSR=0;u.phaseAutoFall=false;u.phaseLegHits=[[],[]];}
+function note(u,s){(u.events??=[]).push(s);}
+const consciousnessTN=[0,3,5,7,10,11,13];
+function wound(u,n,dice={roll,die:d6}){for(let j=0;j<n&&!u.dead;j++){u.pilotWounds=(u.pilotWounds||0)+1;note(u,`pilot wound ${u.pilotWounds}/6`);if(u.pilotWounds>=6){u.dead=true;break;}if(!u.unconscious){let tn=consciousnessTN[u.pilotWounds],r=dice.roll();if(r<tn){u.unconscious=true;u.unconsciousRound=u.round;note(u,`pilot unconscious (${r}/${tn})`);}}}}
+function recoverPilot(u,dice={roll,die:d6}){if(u.dead||!u.unconscious||u.round<=u.unconsciousRound)return false;let tn=consciousnessTN[u.pilotWounds],r=dice.roll();if(r>=tn){u.unconscious=false;note(u,`pilot regains consciousness (${r}/${tn})`);return true;}return false;}
+function disableSlot(u,i,s){if(s.hit)return;s.hit=true;if(s.weapon!==undefined)u.weap[s.weapon].broken=true;switch(s.label){case 'Heat Sink':u.cool=Math.max(0,u.cool-1);break;case 'Jump Jet':u.jump=Math.max(0,u.jump-1);break;}}
+function destroyLocation(u,i){if(i>=6)u.phaseAutoFall=true;u.st[i]=u.armor[i]=u.rear[i]=0;for(const s of u.slots?.[i]||[])if(s){disableSlot(u,i,s);if(s.ammo!==undefined)u.ammo[s.ammo].n=0;}u.weap.filter(w=>w.l===loc[i]).forEach(w=>w.broken=true);u.ammo.filter(w=>w.l===loc[i]).forEach(w=>w.n=0);if(i===0||i===1)u.dead=true;else if(i===2||i===3){const arm=i===2?4:5;if(u.st[arm]>0)destroyLocation(u,arm);}note(u,`${loc[i]} destroyed`);}
+// Official six-slot block selection and reroll of inapplicable slots.
+function chooseSlot(row,die){const eligible=row.filter(s=>s&&!s.hit);if(!eligible.length)return null;const blocks=[row.slice(0,6),row.slice(6,12)].filter(b=>b.some(s=>s&&!s.hit));for(let attempt=0;attempt<1000;attempt++){const block=blocks.length===2?blocks[die()<=3?0:1]:blocks[0];const s=block[die()-1];if(s&&!s.hit)return s;}throw Error('Critical dice did not select an applicable slot');}
+function explosion(u,i,bin,dice){let a=u.ammo[bin],w=weapons[a.w],damage=a.n*w[1]*(w[7]||1);a.n=0;if(!damage)return;note(u,`${a.w} ammunition explosion: ${damage} internal damage`);wound(u,2,dice);damageAt(u,i,damage,false,dice,true);}
+function criticalCheck(u,i,dice={roll,die:d6},destroyed=false){if(!u.slots||u.dead)return;let n=dice.roll();if(n<8)return;let count=n===12?3:n>=10?2:1;
+// Transfer only if no valid slot existed at the start of the phase, not if exhausted this phase.
+if(!destroyed){while(i!==null&&u.critStart?.[i]===false)i=transferLocation(i);if(i===null)return;if(n===12&&(i===0||i>=4)){destroyLocation(u,i);return;}}
+for(let j=0;j<count&&!u.dead;j++){let s=chooseSlot(u.slots[i],dice.die);if(!s)break;disableSlot(u,i,s);if(destroyed&&s.ammo===undefined)continue;note(u,`${loc[i]} critical: ${s.label}`);if(s.ammo!==undefined){explosion(u,i,s.ammo,dice);continue;}switch(s.label){case 'Fusion Engine':u.engineHits++;if(u.engineHits>=3)u.dead=true;break;case 'Cockpit':u.dead=true;break;case 'Sensors':u.sensorHits++;break;case 'Gyro':u.gyroHits++;if(u.gyroHits>=2)u.phaseAutoFall=true;else u.phasePSR=(u.phasePSR||0)+1;break;case 'Life Support':u.lifeSupportHits++;break;case 'Hip':case 'Upper Leg Actuator':case 'Lower Leg Actuator':case 'Foot Actuator':if(i>=6){let hits=u.legHits[i-6];let current=(u.phaseLegHits??=[[],[]])[i-6];if(s.label==='Hip'){hits.length=0;hits.push(...current);}hits.push(s.label);current.push(s.label);u.phasePSR=(u.phasePSR||0)+1;}break;}}}
+function damageAt(u,i,d,rear=false,dice={roll,die:d6},internal=false,tac=false){if(d<=0||u.dead)return;if(!u.critStart)beginDamagePhase(u);let first=i;if(tac){while(i!==null&&u.st[i]===0)i=transferLocation(i);if(i!==null)criticalCheck(u,i,dice);i=first;}
+if(first===0&&u.st[0]>0)wound(u,1,dice);
+while(d>0&&!u.dead&&i!==null){if(u.st[i]===0){i=transferLocation(i);continue;}let ar=rear&&i>=1&&i<=3?u.rear:u.armor;if(!internal){let n=Math.min(d,ar[i]);ar[i]-=n;d-=n;u.phaseDamage=(u.phaseDamage||0)+n;}let n=Math.min(d,u.st[i]);u.st[i]-=n;d-=n;u.phaseDamage=(u.phaseDamage||0)+n;if(n){if(u.st[i]===0){if(u.ammo.some(a=>a.l===loc[i]&&a.n>0))criticalCheck(u,i,dice,true);destroyLocation(u,i);}else criticalCheck(u,i,dice);}if(!d)break;i=transferLocation(i);}}
+function legHitProbability(a,b,tiles){let zone=attackZone(a,b,tiles?losDetails(a,b,tiles).path:null),row=table[zone==='rear'?'front':zone];return row.reduce((s,i,j)=>s+(i>=6?6-Math.abs(5-j):0),0)/36;}
+function applyDamage(a,b,d,hit=roll(),dice={roll,die:d6},partial=false,zone=attackZone(a,b)){if(b.dead)return 'destroyed';let i=table[zone==='rear'?'front':zone][hit-2];if(partial&&i>=6)return 'cover absorbs '+d+' damage';damageAt(b,i,d,zone==='rear',dice,false,hit===2);return loc[i];}
+const cluster={2:[1,1,1,1,1,1,2,2,2,2,2],4:[1,2,2,2,2,3,3,3,3,4,4],5:[1,2,2,3,3,3,3,4,4,5,5],6:[2,2,3,3,4,4,4,5,5,6,6],10:[3,3,4,6,6,6,6,8,8,10,10],15:[5,5,6,9,9,9,9,12,12,15,15],20:[6,6,9,12,12,12,12,16,16,20,20]};
+function fireOrders(orders,tiles,rollDice=roll){let attacks=[];for(let u of new Set(orders.flatMap(o=>[o.a,o.b]).filter(Boolean)))beginDamagePhase(u);for(let {a,b,ws,tw} of orders){if(!b||a.dead)continue;let info=ws.length?lockLOS(a,b,tiles):losDetails(a,b,tiles),partial=info.partial,zone=attackZone(a,b,info.path);for(let j of ws){let w=a.weap[j],v=weapons[w.w],tn=shotNumber(a,b,w,tiles,tw);if(tn>12)continue;let bin=a.ammo.find(x=>x.w===w.w&&x.n>0);if(bin)bin.n--;a.added=(a.added||0)+v[2];let r=rollDice();attacks.push({a,b,w,v,tn,r,partial,zone,hits:r<tn?0:v[7]?cluster[v[7]][rollDice()-2]:1});}}return attacks;}
+function resolveAttack(x,dice={roll,die:d6}){let {a,b,w,v,r,tn,hits,partial,zone}=x;if(r<tn)return `${a.name}: ${v[0]} misses (${r}/${tn})`;let damage=v[1]*hits,locations=[],absorbed=0;const hit=d=>{let l=applyDamage(a,b,d,dice.roll(),dice,partial,zone);if(l.startsWith('cover absorbs'))absorbed+=d;else locations.push(l);};if(w.w.startsWith('LRM')){for(let n=damage;n>0;n-=5)hit(Math.min(5,n));}else if(w.w.startsWith('SRM')){for(let n=0;n<hits;n++)hit(2);}else hit(damage);let notes=(b.events||[]).splice(0);return `${a.name} → ${b.name}: ${v[0]} ${damage-absorbed} damage (${locations.join(', ')||'no impact'})${absorbed?' · cover absorbs '+absorbed:''}${notes.length?' · '+notes.join('; '):''}`;}
+// Heat explosion selects greatest damage per salvo, then fullest bin of that type.
+// Equal-value different types: automatic controller policy selects first listed type.
+function heatAmmoBin(u,die=d6){let bins=u.ammo.map((a,i)=>({...a,i,value:weapons[a.w][1]*(weapons[a.w][7]||1)})).filter(a=>a.n>0);if(!bins.length)return null;let max=Math.max(...bins.map(a=>a.value)),type=bins.find(a=>a.value===max).w;bins=bins.filter(a=>a.w===type);let shots=Math.max(...bins.map(a=>a.n));bins=bins.filter(a=>a.n===shots);if(bins.length===1)return bins[0].i;let limit=6-6%bins.length;for(let j=0;j<1000;j++){let r=die();if(r<=limit)return bins[(r-1)%bins.length].i;}throw Error('Ammo tie-break dice exhausted');}
+function endHeat(u,tiles=null,dice={roll,die:d6}){
+ if(u.dead)return;let was=u.shutdown,tile=tiles?.get(key(u.q,u.r)),cool=coolingCapacity(u,tile);u.heat=projectedHeat(u,u.mode,u.steps,u.added||0,tile);u.added=0;u.standHeat=0;
+ let e=heatEffects(u.heat),life=u.lifeSupportHits&&u.heat>=15?(u.heat>=26?2:1):0;
+ beginDamagePhase(u);if(cool>u.cool)note(u,`water cooling: +${cool-u.cool} heat dissipated`);
+ // Below 14 a heat-shutdown reactor restarts automatically, even if unconscious.
+ let shutdownRoll=e.shutdown>0&&e.shutdown<=12&&!u.unconscious?dice.roll():null;
+ u.shutdown=e.shutdown>0&&(shutdownRoll===null||shutdownRoll<e.shutdown);
+ if(u.shutdown&&!was){note(u,`reactor shutdown${shutdownRoll===null?'':` (${shutdownRoll}/${e.shutdown})`}`);if(tiles&&!u.prone){let tn=pilotTN(u,3),r=u.unconscious?0:dice.roll();if(r<tn)fall(u,tiles,tn,dice);else note(u,`shutdown PSR passed (${r}/${tn})`);}}else if(was&&!u.shutdown)note(u,'reactor restarted');
+ if(!u.dead&&e.ammo&&u.ammo.some(a=>a.n>0)){let r=dice.roll();note(u,`heat ammunition check ${r}/${e.ammo}`);if(r<e.ammo){let bin=heatAmmoBin(u,dice.die),i=loc.indexOf(u.ammo[bin].l),slot=u.slots?.[i]?.find(s=>s?.ammo===bin);if(slot)disableSlot(u,i,slot);explosion(u,i,bin,dice);if(tiles&&!u.dead)finishDamagePSR(u,tiles,dice);}}
+ if(!u.dead&&life)wound(u,life,dice);
+}
+
+// AGoAC pp. 12, 32–34, 38, 40–45. Fixed piloting skill 5.
+function pilotTN(u,extra=0){return 5+extra+3*(u.gyroHits||0)+(u.legHits||[]).reduce((n,h,i)=>n+(!u.st[i+6]?5:h.reduce((s,x)=>s+(x==='Hip'?2:1),0)),0);}
+function fall(u,tiles,tn,dice={roll,die:d6},levels=0){if(u.dead)return;u.prone=true;let facing=dice.die(),arc=['front','right','right','rear','left','left'][facing-1];u.face=(u.face+facing-1)%6;let seat=tn+Math.max(0,levels-1);if(immobile(u)||seat>12||dice.roll()<seat)wound(u,1,dice);let amount=Math.ceil(u.tons/10)*(levels+1);if(tiles?.get(key(u.q,u.r))?.terrain==='water')amount=Math.floor(amount/2);note(u,`falls prone, ${amount} damage (${arc})`);for(let d=amount;d>0&&!u.dead;d-=5){let r=dice.roll(),i=table[arc==='rear'?'front':arc][r-2];damageAt(u,i,Math.min(5,d),arc==='rear',dice,false,r===2);}}
+function checkPSR(u,tiles,extra=0,dice={roll,die:d6},reason='piloting',attempt=false,levels=0){if(u.dead||u.prone&&!attempt)return true;let tn=pilotTN(u,extra),r=immobile(u)?0:dice.roll();note(u,`${reason}: PSR ${r}/${tn}`);if(r>=tn)return true;fall(u,tiles,tn,dice,levels);return false;}
+function finishDamagePSR(u,tiles,dice={roll,die:d6}){if(u.dead||u.prone)return;let extra=u.phaseDamage>=20?1:0;if(u.phaseAutoFall){fall(u,tiles,pilotTN(u,extra),dice);return;}let n=(u.phasePSR||0)+extra;for(let j=0;j<n&&!u.prone&&!u.dead;j++)checkPSR(u,tiles,extra,dice,'damage');}
+function standCost(u,mode){if(!u.prone||immobile(u)||u.gyroHits>=2||!u.st[6]&&!u.st[7]||(!u.st[6]||!u.st[7])&&!u.st[4]&&!u.st[5]||u.standMode&&u.standMode!==mode)return 0;let m=movement(u),oneLeg=!u.st[6]||!u.st[7];if(oneLeg)return mode==='run'&&!u.standSpent&&m.walk===1?1:0;if(m[mode]>=2)return 2;if(mode==='run'&&m[mode]===1&&!u.standSpent)return 1;return 0;}
+function attemptStand(u,tiles,mode,dice={roll,die:d6}){let cost=standCost(u,mode);if(!cost)return false;u.standSpent=(u.standSpent||0)+cost;u.standHeat=(u.standHeat||0)+1;u.standMode=mode;u.mode=mode;beginDamagePhase(u);if(checkPSR(u,tiles,0,dice,'stand',true)){u.prone=false;u.freeFacing=true;note(u,'stands successfully');return true;}return false;}
+
+// AGoAC 1st SLDF, pp. 25, 28–29; only punches and kicks here.
+const punchTable={front:[4,2,1,3,5,0],left:[2,2,1,4,4,0],right:[3,3,1,5,5,0]};
+function physicalOption(a,b,limb,tiles){
+ if(!a||!b||a===b||a.side===b.side||b.dead||immobile(a)||a.prone||distance(a,b)!==1)return null;
+ let i=loc.indexOf(limb),kick=i===6||i===7;if(!kick&&i!==4&&i!==5)return null;
+ if(!a.st[i]||a.firedLocations?.includes(limb))return null;
+ let from=tiles.get(key(a.q,a.r)),to=tiles.get(key(b.q,b.r)),delta=to.elevation-from.elevation;
+ if(Math.abs(delta)>1||kick&&delta>0||!kick&&delta<0||b.prone&&(kick?delta!==0:delta!==1))return null;
+ let arc=firingArc(a,b,a.face+(kick?0:a.torsoTwist||0));
+ if(arc!=='front'&&(kick||arc!==(i===4?'left':'right')))return null;
+ let row=a.slots[i],bad=label=>!row.some(s=>s?.label===label&&!s.hit),damage,mod=0;
+ if(kick){if(!a.st[6]||!a.st[7]||a.slots.slice(6).some(r=>r.some(s=>s?.label==='Hip'&&s.hit)))return null;
+ // Publisher SLDF attack modifier table applies leg actuator damage to all kicks.
+ let leg=a.slots.slice(6).flat().filter(s=>s?.hit),n=leg.filter(s=>['Upper Leg Actuator','Lower Leg Actuator'].includes(s.label)).length;mod=2*n+leg.filter(s=>s.label==='Foot Actuator').length;damage=Math.floor(a.tons/5/2**n);
+ }else{if(bad('Shoulder'))return null;let n=['Upper Arm Actuator','Lower Arm Actuator'].filter(bad).length;mod=2*n+Number(bad('Hand Actuator'));damage=Math.max(1,Math.floor(Math.ceil(a.tons/10)/2**n));}
+ let hitTable=b.prone?'normal':kick?(delta===-1?'punch':'kick'):(delta===1?'kick':'punch');
+ // Fully submerged prone targets: only a kick entirely below water is supported.
+ if(submerged(b,to)&&!(submerged(a,from)||kick&&waterDepth(from)===1))return null;
+ let partial=!b.prone&&waterDepth(to)===1&&hitTable!=='punch';let c=(to.terrain==='woods'?1:to.terrain==='heavy'?2:0)+Number(partial);let protectsLegs=partial&&losLevel(a,from)===losLevel(b,to)&&hitTable!=='kick';
+ let tn=Math.max(2,5-(kick?2:0)+({hold:0,walk:1,run:2,jump:3}[a.mode]||0)+targetModifier(b.steps,b.mode==='jump')-(immobile(b)?4:0)-(b.prone?2:0)+c+mod);
+ return {a,b,limb,kick,damage,tn,hitTable,protectsLegs,id:`${limb}:${b.id}`};
+}
+function physicalOptions(a,targets,tiles){return targets.flatMap(b=>['LA','RA','LL','RL'].map(l=>physicalOption(a,b,l,tiles)).filter(o=>o&&o.tn<=12));}
+function legalPhysicalSet(os){return os.length<=2&&new Set(os.map(o=>o.limb)).size===os.length&&(!os.some(o=>o.kick)||os.length===1);}
+function choosePhysical(a,targets,tiles){let os=physicalOptions(a,targets,tiles),value=o=>odds(o.tn)*(o.damage+(o.kick?2:0))-(o.kick?1-odds(o.tn):0),sets=[[],...os.map(o=>[o])];for(let l of os.filter(o=>o.limb==='LA'))for(let r of os.filter(o=>o.limb==='RA'))sets.push([l,r]);return sets.sort((a,b)=>b.reduce((s,o)=>s+value(o),0)-a.reduce((s,o)=>s+value(o),0))[0];}
+function resolvePhysical(orders,units,tiles,dice={roll,die:d6}){
+ for(let u of units.filter(u=>!u.dead))beginDamagePhase(u);
+ // Freeze rolls, hit locations and attack directions before applying any damage.
+ let attacks=orders.map(o=>{let r=dice.roll(),zone=attackZone(o.a,o.b),arc=zone==='rear'?'front':zone,rear=zone==='rear',i=null,hit=null;
+ if(r>=o.tn){if(o.hitTable==='normal'){hit=dice.roll();i=table[arc][hit-2];}else{let d=dice.die();i=o.hitTable==='punch'?punchTable[arc][d-1]:arc==='left'?6:arc==='right'?7:d<=3?7:6;}}return {...o,r,rear,i,hit};});
+ let events=[];for(let o of attacks){let {a,b,r,tn,kick,i,hit,rear}=o;let name=kick?'kick':'punch';if(r<tn){if(kick)a.phasePSR++;events.push(`${a.name} ${name} misses (${r}/${tn})`);continue;}
+ if(kick)b.phasePSR++;let damage=o.damage,label;
+ let tile=tiles.get(key(b.q,b.r));if(o.protectsLegs&&i>=6)damage=0;else if(submerged(b,tile)||waterDepth(tile)===1&&i>=6)damage=Math.floor(damage/2);damageAt(b,i,damage,rear,dice,false,hit===2);label=loc[i];
+ events.push(`${a.name} ${name} → ${b.name}: ${damage} damage (${label}, ${r}/${tn})`);
+ }
+ for(let u of units.filter(u=>!u.dead))finishDamagePSR(u,tiles,dice);return {attacks,events};
+}
+
+// 180-degree rotational symmetry in this offset grid: (q,r) -> (26-q,15-r).
+// Terrain layout is a scenario-design choice, not a new tabletop rule.
+function makeBoard(){let m=new Map();for(let r=0;r<16;r++)for(let c=0;c<34;c++){let q=c-Math.floor(r/2),h=(x,y,s)=>Math.exp(-((c-x)**2+(r-y)**2)/s),pair=(x,y,s)=>h(x,y,s)+h(33-x,15-y,s),e=pair(12,3,23),w=pair(8,5,13)+pair(13,11,10),river=Math.abs(c-(16.5+3*Math.sin((r-7.5)*.45)))<.85,bridge=river&&(r===4||r===11);let terrain=c<4||c>29?'clear':river&&!bridge?'water':w>.67?'heavy':w>.28?'woods':'clear';m.set(key(q,r),{q,r,c,terrain,elevation:terrain==='water'?-1:bridge?0:e>.67?2:e>.34?1:0,bridge});}return m;}
+const roster=[1,4,9,13]; // 220 tons each side, mirrored variants
+function makeTeams(ids=roster){return ['P','E'].flatMap(side=>ids.map((n,i)=>{let r=side==='P'?2+i*3:13-i*3,c=side==='P'?2:31;return makeUnit(n,side,i,c-Math.floor(r/2),r)}));}
+function expected(w,tn,a,b,tiles){let v=weapons[w.w],h=v[7]?cluster[v[7]].reduce((s,n,i)=>s+n*(6-Math.abs(7-(i+2)))/36,0):1;return odds(tn)*v[1]*h*(a&&b&&tiles&&losDetails(a,b,tiles).partial?1-legHitProbability(a,b,tiles):1);}
+function chooseFire(a,targets,tiles){let best={score:-1,a,b:null,ws:[],tw:0};for(let b of targets)for(let tw of [0,-1,1]){let w=a.weap.map(x=>({x,tn:shotNumber(a,b,x,tiles,tw)})).filter(x=>x.tn<=12).sort((x,y)=>expected(y.x,y.tn)/(1+weapons[y.x.w][2]*.14)-expected(x.x,x.tn)/(1+weapons[x.x.w][2]*.14));let ws=[],h=0,score=0;let used={};for(let {x,tn} of w){let v=weapons[x.w],n=a.ammo.filter(y=>y.w===x.w).reduce((s,y)=>s+y.n,0);if(n&&(used[x.w]||0)>=n)continue;if(projectedHeat(a,a.mode,a.steps,h+v[2],tiles.get(key(a.q,a.r)))>Math.max(8,a.heat)&&ws.length)continue;ws.push(x.j);used[x.w]=(used[x.w]||0)+1;h+=v[2];score+=expected(x,tn,a,b,tiles);}score-=projectedHeat(a,a.mode,a.steps,h,tiles.get(key(a.q,a.r)))*.2;if(score>best.score)best={score,a,b,ws,tw};}return best;}
+function chooseMove(a,units,tiles){let occupied=new Set(units.filter(u=>u!==a&&!u.dead).map(u=>key(u.q,u.r))),targets=units.filter(u=>u.side!==a.side&&!u.dead),o=new MoveOrder(a,tiles,occupied),best={score:-Infinity,p:null};if(!targets.length)return o;for(let mode of ['walk','run','jump'])for(let arr of o.ranges[mode].values())for(let p of arr){if(p.cost===0)continue;let temp={...a,...p},d=Math.min(...targets.map(b=>distance(temp,b))),h=tiles.get(key(p.q,p.r));let shoot=chooseFire(temp,targets,tiles).score;let score=shoot*1.7-d*.75+targetModifier(p.steps,mode==='jump')*.5+(h.terrain==='woods'?1:h.terrain==='heavy'?1.5:0)+h.elevation*.4-moveHeat(mode,p.steps)*.15;if(score>best.score)best={score,p};}let h=tiles.get(key(a.q,a.r)),hold=chooseFire({...a,mode:'hold',steps:0},targets,tiles).score*1.7-Math.min(...targets.map(b=>distance(a,b)))*.75+(h.terrain==='woods'?1:h.terrain==='heavy'?1.5:0)+h.elevation*.4;if(best.p&&best.score>hold)o.select(best.p.q,best.p.r,best.p.mode,best.p.face);return o;}
+function phaseQueue(units,first){let n={P:units.filter(u=>u.side==='P'&&!u.dead).length,E:units.filter(u=>u.side==='E'&&!u.dead).length},q=[],other=first==='P'?'E':'P';while(n.P+n.E){let counts={P:n.E?Math.max(1,Math.floor(n.P/n.E)):n.P,E:n.P?Math.max(1,Math.floor(n.E/n.P)):n.E};for(let s of [first,other]){let count=Math.min(n[s],counts[s]);for(let i=0;i<count;i++)q.push(s);n[s]-=count;}}return q;}
+class Game{constructor(ids=roster){this.tiles=makeBoard();this.units=makeTeams(ids);this.round=0;this.log=[];this.startRound();} alive(side){return this.units.filter(u=>!u.dead&&(!side||u.side===side));} startRound(){clearLOSLocks(this.tiles);this.round++;for(let u of this.alive()){u.round=this.round;u.standSpent=0;u.standHeat=0;u.standMode=null;u.freeFacing=false;u.steps=0;u.mode='hold';u.moved=false;u.fired=false;u.physicalDone=false;u.firedLocations=[];u.torsoTwist=0;}let a,b;do{a=roll();b=roll();}while(a===b);this.first=a>b?'E':'P';this.phase='move';this.queue=phaseQueue(this.units,this.first);this.orders=[];this.physicalOrders=[];this.log.unshift(`Round ${this.round} • ${a>b?'Blue':'Red'} wins initiative (${a}–${b})`);} pending(s){return this.alive(s).filter(u=>!u[this.phase==='move'?'moved':this.phase==='physical'?'physicalDone':'fired']);} movementOrder(a){return new MoveOrder(a,this.tiles,new Set(this.alive().filter(u=>u!==a).map(u=>key(u.q,u.r))));} commitMove(o){if(this.phase!=='move'||o.unit.side!==this.queue[0]||o.unit.moved)throw Error('Invalid movement activation');let u=o.unit,p=o.preview;o.confirm();beginDamagePhase(u);if(p?.cost&&!u.dead){if(p.mode!=='jump'){for(let h of p.path){let depth=terrainDepth(this.tiles.get(key(h.q,h.r)));if(depth){Object.assign(u,{q:h.q,r:h.r,face:h.face,steps:h.steps});if(!checkPSR(u,this.tiles,depth===1?-1:depth>=3?1:0,undefined,'water entry'))break;}}if(!u.prone&&!u.dead)Object.assign(u,{q:p.q,r:p.r,face:p.face,steps:p.steps});}else if(terrainDepth(this.tiles.get(key(u.q,u.r))))checkPSR(u,this.tiles,0,undefined,'jump into water',false,terrainDepth(this.tiles.get(key(u.q,u.r))));if(!u.prone&&!u.dead&&(p.mode==='run'&&(u.gyroHits||u.legHits.some(h=>h.includes('Hip')))||p.mode==='jump'&&(u.gyroHits||u.legHits.some(h=>h.length)||!u.st[6]||!u.st[7])))checkPSR(u,this.tiles,0,undefined,'damaged running/jumping');}this.log.unshift(...u.events.splice(0).reverse().map(e=>`${u.name}: ${e}`));o.unit.moved=true;this.queue.shift();if(!this.queue.length){this.phase='fire';this.queue=phaseQueue(this.units,this.first);if(!this.queue.length||!this.alive('P').length||!this.alive('E').length){this.phase='over';this.queue=[];}}} stand(a,mode){if(this.phase!=='move'||a.side!==this.queue[0]||a.moved||!standCost(a,mode))return false;let result=attemptStand(a,this.tiles,mode);this.log.unshift(...a.events.splice(0).reverse().map(e=>`${a.name}: ${e}`));if(a.dead)this.commitMove(this.movementOrder(a));return result;} commitFire(a,b,ws,tw){if(this.phase!=='fire'||a.side!==this.queue[0]||a.fired)throw Error('Invalid fire activation');if(b&&ws.length)lockLOS(a,b,this.tiles);this.orders.push({a,b,ws,tw});a.torsoTwist=tw;a.fired=true;this.queue.shift();if(!this.queue.length){this.phase='resolve';}} resolveWeapons(){if(this.phase!=='resolve')throw Error('Not ready');for(let u of this.alive())beginDamagePhase(u);let attacks=fireOrders(this.orders,this.tiles);for(let x of attacks)if(!x.a.firedLocations.includes(x.w.l))x.a.firedLocations.push(x.w.l);let events=attacks.map(x=>resolveAttack(x));for(let u of this.alive())finishDamagePSR(u,this.tiles);for(let u of this.units)for(let e of u.events.splice(0))events.push(`${u.name}: ${e}`);this.log.unshift(...events.reverse(),`Round ${this.round} weapons resolved`);if(!this.alive('P').length||!this.alive('E').length){this.finishRound();return attacks;}this.phase='physical';this.queue=phaseQueue(this.units,this.first);this.skipPhysical();return attacks;}
+ physicalOptions(a){return physicalOptions(a,this.alive(a.side==='P'?'E':'P'),this.tiles);}
+ skipPhysical(){while(this.queue.length&&!this.pending(this.queue[0]).some(u=>this.physicalOptions(u).length)){this.pending(this.queue[0])[0].physicalDone=true;this.queue.shift();}if(!this.queue.length)this.phase='physicalResolve';}
+ commitPhysical(a,ids){if(this.phase!=='physical'||a.side!==this.queue[0]||a.physicalDone)throw Error('Invalid physical activation');let os=ids.map(id=>this.physicalOptions(a).find(o=>o.id===id));if(os.some(o=>!o)||!legalPhysicalSet(os))throw Error('Invalid physical attack combination');this.physicalOrders.push(...os);a.physicalDone=true;this.queue.shift();this.skipPhysical();}
+ resolvePhysicalPhase(){if(this.phase!=='physicalResolve')throw Error('Physical attacks not ready');let r=resolvePhysical(this.physicalOrders,this.units,this.tiles);for(let u of this.units)for(let e of u.events.splice(0))r.events.push(`${u.name}: ${e}`);this.log.unshift(...r.events.reverse(),`Round ${this.round} physical attacks resolved`);this.finishRound();return r.attacks;}
+ finishRound(){for(let u of this.alive()){endHeat(u,this.tiles);if(u.lifeSupportHits&&u.prone&&this.tiles.get(key(u.q,u.r))?.terrain==='water')wound(u,1);recoverPilot(u);}for(let u of this.units)for(let e of u.events.splice(0))this.log.unshift(`${u.name}: ${e}`);this.phase=!this.alive('P').length||!this.alive('E').length?'over':'end';this.queue=[];}
+ // Compatibility helper for unattended simulations: all physical declarations use AI.
+ resolve(){let attacks=this.resolveWeapons();while(this.phase==='physical'){let a=this.pending(this.queue[0])[0];this.commitPhysical(a,choosePhysical(a,this.alive(a.side==='P'?'E':'P'),this.tiles).map(o=>o.id));}if(this.phase==='physicalResolve')this.resolvePhysicalPhase();return attacks;} aiMove(a){while(a.prone&&!a.dead&&(standCost(a,'run')||standCost(a,'walk'))){this.stand(a,standCost(a,'run')?'run':'walk');}if(!a.dead)this.commitMove(chooseMove(a,this.units,this.tiles));} ai(){let a=this.pending('E')[0];if(!a)return;if(this.phase==='move')this.aiMove(a);else if(this.phase==='fire'){let o=chooseFire(a,this.alive('P'),this.tiles);this.commitFire(a,o.b,o.ws,o.tw);}else if(this.phase==='physical')this.commitPhysical(a,choosePhysical(a,this.alive('P'),this.tiles).map(o=>o.id));}}
+
+function heatRisk(u,h){let e=heatEffects(h),parts=[];if(e.shutdown)parts.push(e.shutdown>12?'Automatic shutdown':'Shutdown avoidance '+e.shutdown+'+');if(e.ammo&&u.ammo.some(a=>a.n>0))parts.push('Ammo explosion avoidance '+e.ammo+'+');if(u.lifeSupportHits&&h>=15)parts.push('Life support damage: '+(h>=26?2:1)+' pilot wound(s)');return parts.join(' • ')||'No projected shutdown or ammunition explosion check.';}
+const $=id=>document.getElementById(id),map=$('map'),scroll=$('scroll');let g=null,sel=null,order=null,mode='walk',target=null,tw=0,chosen=new Set(),physicalChosen=[],zoom=1,auto=false;const R=20,W=1300,H=575,xy=(q,r)=>[32+Math.sqrt(3)*R*(q+r/2),32+1.5*R*r],fmt=n=>Math.round(n*100)+'%',armorSum=u=>u.armor.reduce((a,b)=>a+b,0)+u.rear.reduce((a,b)=>a+b,0),baseArmor=u=>{let a=catalog.find(x=>x[0]===u.name);return [...a[5],...a[6]].reduce((a,b)=>a+b,0)};
+const pts=(x,y,r=R)=>Array.from({length:6},(_,i)=>{let a=(60*i-90)*Math.PI/180;return `${x+r*Math.cos(a)},${y+r*Math.sin(a)}`}).join(' ');function zoomTo(n,focus=false){let x=(scroll.scrollLeft+scroll.clientWidth/2)/(map.clientWidth||1),y=(scroll.scrollTop+scroll.clientHeight/2)/(map.clientHeight||1);zoom=Math.max(.25,Math.min(3,n));map.style.width=W*zoom+'px';map.style.height=H*zoom+'px';$('zoomText').textContent=Math.round(zoom*100)+'%';if(focus)focusUnit();else{scroll.scrollLeft=x*W*zoom-scroll.clientWidth/2;scroll.scrollTop=y*H*zoom-scroll.clientHeight/2;}}function focusUnit(){if(!sel)return;let p=order?.preview||sel,[x,y]=xy(p.q,p.r);scroll.scrollLeft=x*zoom-scroll.clientWidth/2;scroll.scrollTop=y*zoom-scroll.clientHeight/2;}
+function setUnit(u){sel=u;order=g.phase==='move'&&!u.moved?g.movementOrder(u):null;mode=u.standMode||'walk';target=null;tw=0;chosen.clear();physicalChosen=[];if(g.phase==='fire'&&!u.fired){let o=chooseFire(u,g.alive('E'),g.tiles);target=o.b||g.alive('E')[0];tw=o.tw;chosen=new Set(o.ws);}render();}
+function advance(focus=true){while(g.queue[0]==='E'&&(['move','fire','physical'].includes(g.phase)))g.ai();let u=g.pending('P')[0];if((['move','fire','physical'].includes(g.phase))&&u){setUnit(u);if(focus)focusUnit();}else{order=null;render();}}
+function unitSvg(u,p=u,ghost=false){let [x,y]=xy(p.q,p.r),c=u.side==='P'?'#7edbe0':'#f38f73',body=u.side==='P'?'#345d62':'#784d42',rot=p.face*60;let shape=u.name.startsWith('Locust')?`<path d="M-8 -5L-13 2L-10 12L-5 6M8 -5L13 2L10 12L5 6" fill="none" stroke="${c}" stroke-width="3"/><path d="M-9 -5L-5 -11H5L9 -5L6 7H-6Z" fill="${body}" stroke="${c}"/><path d="M-5 -6H5L3 -1H-3Z" fill="#f1cc82"/>`:u.name.startsWith('Catapult')?`<rect x="-6" y="0" width="4" height="11" fill="${body}" stroke="${c}"/><rect x="2" y="0" width="4" height="11" fill="${body}" stroke="${c}"/><path d="M-7 -6L0 -11L7 -6V6H-7Z" fill="${body}" stroke="${c}"/><rect x="-13" y="-11" width="5" height="14" rx="1" fill="${body}" stroke="${c}"/><rect x="8" y="-11" width="5" height="14" rx="1" fill="${body}" stroke="${c}"/><path d="M-12 -8h3m-3 3h3m9 -3h3m-3 3h3" stroke="#ecd18d"/>`:`<rect x="-6" y="2" width="5" height="10" fill="${body}" stroke="${c}"/><rect x="1" y="2" width="5" height="10" fill="${body}" stroke="${c}"/><path d="M-8 -7H8L7 5H-7Z" fill="${body}" stroke="${c}"/><rect x="-12" y="-6" width="4" height="12" rx="1" fill="${body}" stroke="${c}"/><rect x="8" y="-7" width="4" height="14" rx="1" fill="${body}" stroke="${c}"/><rect x="-3" y="-10" width="6" height="5" rx="1" fill="#e4bf79" stroke="${c}"/>`;return `<g class="unit ${ghost?'pulse':''}" data-id="${u.id}" ${ghost?'pointer-events="none"':''} transform="translate(${x} ${y})" opacity="${ghost?.65:u.dead?.28:1}"><circle r="17" fill="#122121" stroke="${c}" stroke-width="${sel===u?2.8:1.2}" ${ghost?'stroke-dasharray="3 2"':''}/><g transform="rotate(${rot+90})${u.prone?' scale(1 .55)':''}">${shape}<path d="M0 -19l-4 5h8Z" fill="${c}"/></g>${u.dead?'<path d="M-13 -13L13 13M13 -13L-13 13" stroke="#f58c77" stroke-width="3"/>':''}<text y="27" text-anchor="middle" class="unitname">${u.side==='P'?'B':'R'}${u.i+1} ${u.name.split(' ')[0]}</text>${u.shutdown||u.prone||u.unconscious?`<text y="-21" text-anchor="middle" class="unitname">${u.shutdown?'OFFLINE':u.unconscious?'UNCONSCIOUS':'PRONE'}</text>`:''}</g>`;}
+function renderMap(){let s='<defs><pattern id="water" width="12" height="8" patternUnits="userSpaceOnUse"><rect width="12" height="8" fill="#427b86"/><path d="M0 4Q3 1 6 4T12 4" stroke="#6ca4a7" stroke-width=".7" fill="none"/></pattern></defs><rect width="1300" height="575" fill="#263a31"/>';let p=order?.preview;for(let h of g.tiles.values()){let [x,y]=xy(h.q,h.r),k=key(h.q,h.r),w=order?.ranges.walk.has(k),r=order?.ranges.run.has(k),j=order?.ranges.jump.has(k),active=mode==='jump'?j:mode==='walk'?w:r,c=h.terrain==='water'?'url(#water)':h.terrain==='heavy'?'#36543a':h.terrain==='woods'?'#587344':h.elevation===2?'#a59b77':h.elevation===1?'#83916a':'#6f855a';s+=`<polygon class="hex" data-q="${h.q}" data-r="${h.r}" points="${pts(x,y)}" fill="${c}"/>`;if(h.terrain==='woods'||h.terrain==='heavy'){for(let i=0;i<(h.terrain==='heavy'?5:3);i++){let xx=x+((i*13+7)%21)-10,yy=y+((i*9+5)%19)-9;s+=`<path pointer-events="none" d="M${xx} ${yy-5}l-4 8h8Z" fill="#243d2d" opacity=".8"/>`;}}if(h.bridge)s+=`<rect pointer-events="none" x="${x-12}" y="${y-4}" width="24" height="8" fill="#c0a77a" stroke="#534c3e"/>`;if(h.elevation>0)s+=`<text pointer-events="none" x="${x+10}" y="${y+11}" font-size="8" fill="#e6e4ce">${h.elevation}</text>`;if(order&&(mode==='jump'?j:r||w)){let color=mode==='jump'?'#d2a4ff':w?'#72d7df':'#e8bd70';s+=`<polygon pointer-events="none" points="${pts(x,y,R-2)}" fill="${color}" fill-opacity="${active?.36:.12}" stroke="${color}" stroke-width="${active?1.7:.7}"/>`;}}if(p){let points=[sel,...p.path].map(h=>xy(h.q,h.r).join(',')).join(' ');s+=`<polyline pointer-events="none" points="${points}" fill="none" stroke="#f7efcf" stroke-width="3" stroke-dasharray="5 3"/>`;}if(g.phase==='fire'&&sel&&target){let [x,y]=xy(sel.q,sel.r),[a,b]=xy(target.q,target.r),info=losDetails(sel,target,g.tiles),color=info.blocked?'#eb7965':'#e8bd70';for(let [q,r] of info.path){let [hx,hy]=xy(q,r);s+=`<polygon class="los-trace" points="${pts(hx,hy,R-2)}" fill="${color}" fill-opacity=".13" stroke="${color}" stroke-opacity=".8" stroke-width="1.3" pointer-events="none"/>`;}if(info.partial&&!info.blocked)s+=`<circle class="los-cover" cx="${a}" cy="${b}" r="${R-2}" fill="none" stroke="#f3cf91" stroke-width="2.5" stroke-dasharray="3 2" pointer-events="none"/>`;s+=`<path d="M${x} ${y}L${a} ${b}" stroke="${color}" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`;}for(let u of g.units)s+=unitSvg(u);if(g.phase==='fire'&&sel){let [x,y]=xy(sel.q,sel.r),a=(sel.face+tw)*Math.PI/3,dx=Math.cos(a),dy=Math.sin(a);s+=`<path class="torso-heading" pointer-events="none" d="M${x+19*dx} ${y+19*dy}L${x+26*dx} ${y+26*dy}" stroke="#ffe7a4" stroke-width="3.5" stroke-linecap="round"/>`;}if(p)s+=unitSvg(sel,p,true);map.innerHTML=s;}
+function renderTeams(){let t='';for(let side of ['P','E']){t+=`<div class="team"><b style="color:${side==='P'?'var(--blue)':'var(--red)'}">${side==='P'?'BLUE LANCE':'RED LANCE'} · ${g.alive(side).length}/${g.units.filter(u=>u.side===side).length}</b>`;for(let u of g.units.filter(x=>x.side===side)){t+=`<button class="u ${u===sel||u===target?'on':''} ${u.dead?'dead':''}" data-id="${u.id}"><span>${u.i+1}. ${u.name}</span><small>${u.dead?'LOST':u.shutdown?'OFFLINE':u.unconscious?'UNCONSCIOUS':u.prone?'PRONE':u.side==='P'&&((g.phase==='move'&&u.moved)||(g.phase==='fire'&&u.fired)||(g.phase==='physical'&&u.physicalDone))?'DONE':u.heat+'H'}</small><div class="health"><i style="width:${100*armorSum(u)/baseArmor(u)}%;background:${side==='P'?'#72d7df':'#f38f73'}"></i></div></button>`;}t+='</div>'}$('teams').innerHTML=t;}
+function render(){ $('round').textContent=`ROUND ${g.round}`;$('phase').textContent=({move:'Movement',fire:'Weapon declaration',resolve:'Weapon resolution',physical:'Physical declaration',physicalResolve:'Physical resolution',end:'End phase',over:'Battle complete'})[g.phase];$('status').textContent=({move:'Select an uncommitted blue Mech. Choose movement mode, tap a highlighted hex, adjust facing, then confirm.',fire:'Select a red target, set torso twist and declare weapons. All attacks resolve together.',resolve:'All orders declared. Resolve the weapons phase.',physical:'Choose a kick or up to two punches against adjacent enemies.',physicalResolve:'Resolve all physical attacks, piloting checks and heat.',end:'Weapons, physical attacks and heat resolved. Begin the next round.',over:!g.alive('P').length&&!g.alive('E').length?'DRAW':g.alive('P').length?'BLUE LANCE VICTORY':'RED LANCE VICTORY'})[g.phase];renderMap();renderTeams();$('log').innerHTML=g.log.slice(0,70).map(x=>`<div>${x}</div>`).join('');let c='';if(sel){let u=sel,p=order?.preview,m={...movement(u),jump:availableJump(u,g.tiles.get(key(u.q,u.r)))};c+=`<div class="section"><div class="eyebrow">${u.side==='P'?'BLUE':'RED'} • UNIT ${u.i+1}</div><h3>${u.name}${u.prone?' · PRONE':''}</h3><small>Pilot wounds ${u.pilotWounds}/6${u.unconscious?' · unconscious':''} • </small><small>${u.tons} tons • BV ${u.bv} • Official sheet p.${u.page}</small><div class="stats"><div class="stat"><b>${armorSum(u)}</b><small>Armor</small></div><div class="stat"><b>${u.heat}</b><small>Heat / ${coolingCapacity(u,g.tiles.get(key(u.q,u.r)))} cooling</small></div><div class="stat"><b>${m.walk}/${m.run}/${m.jump}</b><small>Walk/run/jump</small></div></div>`;if(g.phase==='move'&&order){c+=`<h2>Movement order</h2>${u.prone?`<p class="note">Prone: stand using a piloting roll (${pilotTN(u)}+). Each attempt adds 1 heat; failure causes falling damage.</p><div class="row">${['walk','run'].map(x=>`<button data-stand="${x}" ${standCost(u,x)?'':'disabled'}>Stand (${x})</button>`).join('')}</div>`:''}<div class="row">${['walk','run','jump'].map(x=>`<button data-mode="${x}" class="${x===mode?'on':''}" ${m[x]===0?'disabled':''}>${x[0].toUpperCase()+x.slice(1)} ${m[x]}</button>`).join('')}</div><p class="muted">${p?`${p.mode.toUpperCase()} · ${p.cost} MP · ${p.path.length} hexes · facing ${p.face+1} · target +${targetModifier(p.steps,p.mode==='jump')}`:'No move selected — confirm to stand still.'}</p><div class="row"><button data-turn="-1" ${m[mode]===0||mode==='jump'&&!p?'disabled':''}>↶ Facing</button><button data-turn="1" ${m[mode]===0||mode==='jump'&&!p?'disabled':''}>Facing ↷</button><button id="undo" ${p?'':'disabled'}>Undo</button></div><p class="note">Projected heat after cooling (before firing): ${projectedHeat(u,p?.cost?p.mode:u.standMode||'hold',p?.steps||0,0,g.tiles.get(key(p?.q??u.q,p?.r??u.r)))}</p><button class="primary wide" id="confirmMove">${p?'Confirm movement':'Stand still'}</button>`;}else if(g.phase==='fire'&&!u.fired&&u.side==='P'){let h=Array.from(chosen).reduce((s,j)=>s+weapons[u.weap[j].w][2],0);c+=`<h2>Weapon declaration</h2>${u.prone?`<p class="note">Prone firing +2; no torso twist. Choose supporting arm.</p><div class="row">${['LA','RA'].map(x=>`<button data-support="${x}" class="${u.supportArm===x?'on':''}">Support ${x}</button>`).join('')}</div>`:''}<label class="muted">Target</label><select id="target" style="width:100%;margin:4px 0 8px">${g.alive('E').map(v=>`<option value="${v.id}" ${target===v?'selected':''}>R${v.i+1} ${v.name} • ${distance(u,v)} hex</option>`).join('')}</select><div class="row">${[-1,0,1].map(v=>`<button data-twist="${v}" class="${tw===v?'on':''}" ${u.prone&&v!==0?'disabled':''}>${v===-1?'Twist left':v===0?'Straight':'Twist right'}</button>`).join('')}</div><div style="margin-top:8px">${u.weap.map(w=>{let v=weapons[w.w],tn=target?shotNumber(u,target,w,g.tiles,tw):99,n=u.ammo.filter(x=>x.w===w.w).reduce((s,x)=>s+x.n,0),ballistic=v[7]||w.w.startsWith('AC')||w.w==='MG';return `<label class="weap ${tn>12?'off':''}"><input type="checkbox" data-weapon="${w.j}" ${chosen.has(w.j)?'checked':''} ${tn>12?'disabled':''}/><span>${v[0]} · ${w.l}${w.b?' rear':''}<small>${v[7]?v[7]+'×'+v[1]:v[1]} dmg • ${v[2]} heat${ballistic?' • '+n+' ammo':''}</small></span><b>${tn>12?'—':fmt(odds(tn))}<small>${tn>12?(w.broken?'Destroyed':u.sensorHits>=2?'Sensors lost':u.shutdown?'Offline':ballistic&&!n?'No ammo':target&&!weaponArc(u,target,w,tw)?'Outside firing arc':'Unavailable'):tn+'+ on 2D6'}</small></b></label>`;}).join('')}</div><p class="note">${target?`Distance ${distance(u,target)} • LOS ${cover(u,target,g.tiles)>=99?'blocked: '+losDetails(u,target,g.tiles).reason:'clear • woods +'+(losDetails(u,target,g.tiles).woods+losDetails(u,target,g.tiles).targetWoods)+(losDetails(u,target,g.tiles).partial?' • partial cover +1 (legs protected)':'')+(losDetails(u,target,g.tiles).split?' • split hex path '+(losDetails(u,target,g.tiles).locked?'locked':'defender-selected'):'')} • heat attack +${heatEffects(u.heat).attack} • target movement +${targetModifier(target.steps,target.mode==='jump')}`:''}</p>${target?`<p class="note" id="arc-details">Torso firing arc: <b>${firingArc(u,target,u.face+tw)}</b> • feet arc: ${firingArc(u,target)} • incoming hit zone on target: <b>${attackZone(u,target,losDetails(u,target,g.tiles).path)}</b>. Torso twist does not change incoming damage zones or leg firing arcs.</p>`:''}<div class="stats"><div class="stat"><b>${h}</b><small>Weapon heat</small></div><div class="stat"><b>${projectedHeat(u,u.mode,u.steps,h,g.tiles.get(key(u.q,u.r)))}</b><small>End heat</small></div><div class="stat"><b>${Array.from(chosen).reduce((s,j)=>s+(target?expected(u.weap[j],shotNumber(u,target,u.weap[j],g.tiles,tw),u,target,g.tiles):0),0).toFixed(1)}</b><small>Expected dmg</small></div></div><p class="note">${heatRisk(u,projectedHeat(u,u.mode,u.steps,h,g.tiles.get(key(u.q,u.r))))}</p><button class="primary wide" id="confirmFire">${chosen.size?'Declare '+chosen.size+' weapon(s)':'Declare no fire'}</button>`;}if(g.phase==='physical'&&u.side==='P'&&!u.physicalDone){let os=g.physicalOptions(u);c+=`<h2>Physical attacks</h2><p class="note">One kick or up to two punches, one per arm. Fired weapon limbs are excluded. Kicks ignore torso twist; failed kicks require a piloting check.</p>${os.map(o=>`<label class="weap"><input type="checkbox" data-physical="${o.id}" ${physicalChosen.includes(o.id)?'checked':''}/><span>${o.kick?'Kick':'Punch'} · ${o.limb}<small>R${o.b.i+1} ${o.b.name} · ${o.damage} damage · ${o.hitTable} table</small></span><b>${fmt(odds(o.tn))}<small>${o.tn}+ on 2D6</small></b></label>`).join('')||'<p>No legal attacks.</p>'}<button class="primary wide" id="confirmPhysical">${physicalChosen.length?'Declare physical attacks':'Pass physical attacks'}</button>`;}c+=`</div><div class="section"><details><summary>Armor & internal structure</summary><div class="record">${loc.map((l,i)=>`<div class="rec"><b>${l}</b><span>${u.armor[i]}A / ${u.st[i]}S${u.rear[i]?' / '+u.rear[i]+'R':''}</span></div>`).join('')}</div><p class="note">A = armor, S = structure, R = rear armor.</p></details><details><summary>Critical damage &amp; equipment</summary><p class="note">Pilot wounds ${u.pilotWounds}/6 · Engine ${u.engineHits}/3 · Sensors ${u.sensorHits}/2 · Gyro ${u.gyroHits}/2</p><div class="record">${u.slots.map((row,i)=>`<div class="rec"><b>${loc[i]}</b><span>${row.filter(x=>x?.hit).length}/${row.filter(Boolean).length} slots hit</span></div>`).join('')}</div>${u.slots.flatMap((row,i)=>row.filter(x=>x?.hit).map(x=>`<div class="muted">${loc[i]} · ${x.label}</div>`)).join('')||'<p class="muted">No critical damage.</p>'}<p class="note">Gyro and pilot damage affect movement, falling and consciousness.</p></details></div>`;}if(g.phase==='resolve')c+='<div class="section"><h2>Weapons ready</h2><p>Both lances have declared their attacks.</p><button class="primary wide" id="resolve">Resolve weapons</button></div>';if(g.phase==='physicalResolve')c+='<div class="section"><button id="resolvePhysical" class="primary wide">Resolve physical attacks &amp; heat</button></div>';if(g.phase==='end')c+='<div class="section"><button class="primary wide" id="next">Next round</button></div>';if(g.phase==='over')c+='<div class="section"><h2>Battle complete</h2><button class="primary wide" id="restart">New battle</button></div>';c+='<div class="section note"><b>Development scope</b><br>Official record-sheet loadouts; critical slots, basic piloting, falling and consciousness integrated. Punches and kicks integrated; push, charge, DFA, clubs, manual split-LOS choice, arm flipping, indirect fire, voluntary shutdown, heat tie selection and movement edge cases remain incomplete. No full-rules claim.</div>';$('command').innerHTML=c;let quick='';if(g.phase==='move'&&order){let m={...movement(sel),jump:availableJump(sel,g.tiles.get(key(sel.q,sel.r)))};quick=sel.prone?`${['walk','run'].map(x=>`<button data-quick-stand="${x}" ${standCost(sel,x)?'':'disabled'}>Stand (${x})</button>`).join('')}<button data-quick-id="confirmMove">Hold</button><div class="qnote">Prone · Stand requires ${pilotTN(sel)}+ · 1 heat per attempt</div>`:`${['walk','run','jump'].map(x=>`<button data-quick-mode="${x}" class="${x===mode?'on':''}" ${m[x]===0?'disabled':''}>${x[0].toUpperCase()+x.slice(1)} ${m[x]}</button>`).join('')}<button data-quick-id="undo" ${pForQuick()?'':'disabled'}>Undo</button><button data-quick-id="confirmMove" class="primary">${pForQuick()?'Confirm':'Hold'}</button><div class="qnote">${pForQuick()?pForQuick().cost+' MP · '+pForQuick().path.length+' hexes':'Tap a highlighted hex to plan movement.'}</div>`;}else if(g.phase==='fire'&&sel&&!sel.fired)quick='<button data-quick-id="confirmFire" class="primary">Declare selected weapons</button><button data-quick-panel="1">Weapon details ↓</button>';else if(g.phase==='resolve')quick='<button data-quick-id="resolve" class="primary">Resolve weapons</button>';else if(g.phase==='physical')quick='<button data-quick-id="confirmPhysical" class="primary">Declare / pass physical attacks</button><button data-quick-panel="1">Physical details ↓</button>';else if(g.phase==='physicalResolve')quick='<button data-quick-id="resolvePhysical" class="primary">Resolve physical &amp; heat</button>';else if(g.phase==='end')quick='<button data-quick-id="next" class="primary">Next round</button>';$('quick').innerHTML=quick;}function pForQuick(){return order?.preview;}
+function selectTarget(v){target=v;let o=chooseFire(sel,[v],g.tiles);tw=o.tw;chosen=new Set(o.ws);render();}function chooseUnit(id){let u=g.units.find(x=>x.id===id);if(!u||u.dead)return;if(u.side==='P'&&((g.phase==='move'&&!u.moved)||(g.phase==='fire'&&!u.fired)||(g.phase==='physical'&&!u.physicalDone))){setUnit(u);focusUnit();}else if(u.side==='E'&&g.phase==='fire'&&sel&&!sel.fired)selectTarget(u);}
+map.addEventListener('click',e=>{if(dragged)return;let unit=e.target.closest('[data-id]'),h=e.target.closest('[data-q]');if(unit){if(order&&mode==='jump'&&unit.dataset.id===sel.id&&order.select(sel.q,sel.r,'jump',sel.face)){render();return;}chooseUnit(unit.dataset.id);return;}if(!h||!order)return;let q=+h.dataset.q,r=+h.dataset.r;if(!order.select(q,r,mode)&&mode==='walk'&&order.select(q,r,'run'))mode='run';render();});$('teams').addEventListener('click',e=>{let u=e.target.closest('[data-id]');if(u)chooseUnit(u.dataset.id)});$('command').addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.stand){g.stand(sel,b.dataset.stand);if(sel.dead)advance();else setUnit(sel);}else if(b.dataset.support){sel.supportArm=b.dataset.support;selectTarget(target);}else if(b.dataset.mode){mode=b.dataset.mode;order.undo();render();}else if(b.dataset.turn){let p=order.preview||sel,options=order.ranges[mode].get(key(p.q,p.r)),face=p.face;for(let i=0;i<6;i++){face=(face+(+b.dataset.turn)+6)%6;if(options?.some(x=>x.face===face)){order.select(p.q,p.r,mode,face);break;}}render();}else if(b.dataset.twist!==undefined){tw=+b.dataset.twist;chosen=new Set([...chosen].filter(j=>shotNumber(sel,target,sel.weap[j],g.tiles,tw)<=12));render();}else if(b.id==='undo'){order.undo();render();}else if(b.id==='confirmMove'){g.commitMove(order);advance();}else if(b.id==='confirmFire'){g.commitFire(sel,target,[...chosen],tw);advance();}else if(b.id==='resolve'){g.resolveWeapons();advance();}else if(b.id==='confirmPhysical'){g.commitPhysical(sel,physicalChosen);advance();}else if(b.id==='resolvePhysical'){g.resolvePhysicalPhase();render();}else if(b.id==='next'){g.startRound();advance();}else if(b.id==='restart')openSetup();});$('command').addEventListener('change',e=>{if(e.target.id==='target')selectTarget(g.units.find(x=>x.id===e.target.value));else if(e.target.dataset.physical!==undefined){let id=e.target.dataset.physical;let next=e.target.checked?[...physicalChosen,id]:physicalChosen.filter(x=>x!==id);let os=g.physicalOptions(sel);if(legalPhysicalSet(next.map(x=>os.find(o=>o.id===x))))physicalChosen=next;render();}else if(e.target.dataset.weapon!==undefined){let j=+e.target.dataset.weapon;if(e.target.checked){let w=sel.weap[j],n=sel.ammo.filter(x=>x.w===w.w).reduce((s,x)=>s+x.n,0);if(n&&[...chosen].filter(i=>sel.weap[i].w===w.w).length>=n){e.target.checked=false;return;}chosen.add(j);}else chosen.delete(j);render();}});
+$('quick').addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.quickStand)document.querySelector(`#command [data-stand="${b.dataset.quickStand}"]`)?.click();else if(b.dataset.quickMode)document.querySelector(`#command [data-mode="${b.dataset.quickMode}"]`)?.click();else if(b.dataset.quickId)$(b.dataset.quickId)?.click();else if(b.dataset.quickPanel)$('command').scrollIntoView({behavior:'smooth'});});let drag=null,dragged=false;scroll.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,y:e.clientY,l:scroll.scrollLeft,t:scroll.scrollTop};dragged=false;});window.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)dragged=true;if(dragged){scroll.scrollLeft=drag.l-dx;scroll.scrollTop=drag.t-dy;}});window.addEventListener('pointerup',()=>{drag=null;setTimeout(()=>dragged=false,0);});$('plus').onclick=()=>zoomTo(zoom*1.25);$('minus').onclick=()=>zoomTo(zoom/1.25);$('fit').onclick=()=>zoomTo(Math.min(scroll.clientWidth/W,scroll.clientHeight/H));$('focus').onclick=focusUnit;scroll.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoomTo(zoom*(e.deltaY<0?1.12:.89));},{passive:false});let pinch=null;scroll.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch={d:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),z:zoom};}},{passive:true});scroll.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){e.preventDefault();let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zoomTo(pinch.z*d/pinch.d);}},{passive:false});scroll.addEventListener('touchend',()=>pinch=null);
+function makeChoices(){let count=+$('count').value;$('choices').innerHTML=Array.from({length:count},(_,i)=>`<select class="pick">${catalog.map((a,n)=>a.at(-1)>0?`<option value="${n}" ${n===(roster[i]??6)?'selected':''}>${a[0]} • ${a[1]}t • BV ${a[7]}</option>`:'').join('')}</select>`).join('');total();}function total(){let ids=[...document.querySelectorAll('.pick')].map(s=>+s.value);$('total').textContent=`Per side: ${ids.reduce((s,n)=>s+catalog[n][1],0)} tons / BV ${ids.reduce((s,n)=>s+catalog[n][7],0)}`;}function openSetup(){makeChoices();$('setup').hidden=false;$('battle').hidden=true;$('cancel').hidden=!g;$('round').textContent='';$('phase').textContent='Army selection';}function showBattle(){$('setup').hidden=true;$('battle').hidden=false;}$('new').onclick=openSetup;$('cancel').onclick=()=>{showBattle();render();};$('count').onchange=makeChoices;$('choices').onchange=total;$('begin').onclick=()=>{g=new Game([...document.querySelectorAll('.pick')].map(s=>+s.value));showBattle();zoomTo(1);advance();};window.__bt={get game(){return g},get order(){return order},get sel(){return sel},get zoom(){return zoom}};openSetup();$('startup-error').hidden=true;
+</script></body></html>
