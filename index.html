@@ -1962,6 +1962,8 @@ function restoreCheckpoint(raw){
   // remain a nonnegative integer. Reactor markers are round-bound.
   if(!Array.isArray(u.firedLocations)||new Set(u.firedLocations).size!==u.firedLocations.length||u.firedLocations.some(l=>!loc.includes(l))||u.added!==undefined&&!integer(u.added,u.weap.reduce((sum,w)=>sum+weapons[w.w][2],0))||![-1,0,1].includes(u.torsoTwist))fail();
   if(!['voluntaryShutdownRound','restartAttemptRound'].every(k=>u[k]===null||integer(u[k],s.round)&&u[k]>0)||u.voluntaryShutdownRound!==null&&!u.shutdown)fail();
+  // Recovery is legal only for a pilot unconscious before this round.
+  if(u.unconsciousRound!==undefined&&(!integer(u.unconsciousRound,s.round)||u.unconsciousRound<1)||u.unconscious&&(!u.unconsciousRound||u.pilotWounds<1||u.pilotWounds>=6))fail();
   if(['move','fire','resolve'].includes(s.phase)&&(u.firedLocations.length||u.added))fail();
  }
  // Match the mirrored deployment rule, independent of subsequent casualties.
@@ -1988,7 +1990,13 @@ function restoreCheckpoint(raw){
  if([...physicalGroups.values()].some(os=>!legalPhysicalSet(os)))fail();
  const active=['move','fire','physical'].includes(s.phase),flag={move:'moved',fire:'fired',physical:'physicalDone'}[s.phase];
  if(active){for(const side of ['P','E'])if(s.queue.filter(x=>x===side).length!==s.units.filter(u=>u.side===side&&!u.dead&&!u[flag]).length)fail();if(!s.queue.length)fail();}else if(s.queue.length)fail();
- if(s.phase==='heatChoice'){let p=s.heatPending,u=byId.get(p?.id);if(!u||u.dead||u.side!=='P'||!Array.isArray(p.types)||p.types.length<2||JSON.stringify(p.types)!==JSON.stringify(heatAmmoTypes(u))||![0,1,2].includes(p.life)||![4,6,8].includes(p.tn)||!Number.isInteger(p.roll)||p.roll<2||p.roll>=p.tn)fail();}else if(s.heatPending!==undefined)fail();
+ if(s.phase==='heatChoice'){let p=s.heatPending,u=byId.get(p?.id);if(!u||u.dead||u.side!=='P'||!Array.isArray(p.types)||p.types.length<2||JSON.stringify(p.types)!==JSON.stringify(heatAmmoTypes(u))||![4,6,8].includes(p.tn)||!Number.isInteger(p.roll)||p.roll<2||p.roll>=p.tn)fail();
+  // Heat was already applied before the prompt; the recorded failed check
+  // must match the current scale. Heat-induced shutdown falls may have
+  // damaged life support AFTER the heat-wound amount was determined.
+  const priorLife=u.lifeSupportHits-u.events.filter(e=>e==='H critical: Life Support').length,life=priorLife>0&&u.heat>=15?(u.heat>=26?2:1):0;
+  if(p.tn!==heatEffects(u.heat).ammo||u.events.at(-1)!==`heat ammunition check ${p.roll}/${p.tn}`||u.added!==0||u.standHeat!==0||p.life!==life)fail();
+ }else if(s.heatPending!==undefined)fail();
  const g=Object.assign(Object.create(Game.prototype),{round:s.round,phase:s.phase,first:s.first,queue:s.queue,tiles,units:s.units,log:s.log,highlights:s.highlights,orders,physicalOrders,phaseReplay:[],...(s.heatPending?{heatPending:s.heatPending}:{})});
  // Restore explicit choices before automatic declaration locks. A human
  // can choose only an unlocked pair, so these sets cannot conflict in a valid save.
