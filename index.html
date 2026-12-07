@@ -1997,6 +1997,7 @@ function restoreCheckpoint(raw){
   const priorLife=u.lifeSupportHits-u.events.filter(e=>e==='H critical: Life Support').length,life=priorLife>0&&u.heat>=15?(u.heat>=26?2:1):0;
   if(p.tn!==heatEffects(u.heat).ammo||u.events.at(-1)!==`heat ammunition check ${p.roll}/${p.tn}`||u.added!==0||u.standHeat!==0||p.life!==life)fail();
  }else if(s.heatPending!==undefined)fail();
+ if(s.phase==='physicalResolve'&&s.units.some(u=>!u.dead&&!u.physicalDone))fail();
  const g=Object.assign(Object.create(Game.prototype),{round:s.round,phase:s.phase,first:s.first,queue:s.queue,tiles,units:s.units,log:s.log,highlights:s.highlights,orders,physicalOrders,phaseReplay:[],...(s.heatPending?{heatPending:s.heatPending}:{})});
  // Restore explicit choices before automatic declaration locks. A human
  // can choose only an unlocked pair, so these sets cannot conflict in a valid save.
@@ -2007,6 +2008,10 @@ function restoreCheckpoint(raw){
  // a pass. Ammo was spent at commit, so check legality with the reserved shot.
  // Do not recalculate historical attacks after the damage phase changes geometry.
  if(['fire','resolve'].includes(g.phase)){
+  // No casualties occur during declarations. The stored prefix and remaining
+  // queue must reproduce initiative order, including unequal-lance batches.
+  const expected=phaseQueue(g.units,g.first),actual=[...orders.map(o=>o.a.side),...g.queue];
+  if(actual.length!==expected.length||actual.some((side,i)=>side!==expected[i]))fail();
   if(g.alive().some(u=>Boolean(u.fired)!==orders.some(o=>o.a===u))||orders.some(o=>o.a.dead||o.b?.dead||!validOrientation(o.a,o.tw)||o.a.torsoTwist!==(o.tw===2?0:o.tw)||o.a.armsReversed!==(o.tw===2)||o.ws.some(j=>shotDetails(o.a,o.b,o.a.weap[j],tiles,o.tw,o.aims?.[j]??null,true).tn>12)))fail();
  }
  if(s.losPending!==undefined){let p=s.losPending;if(!p||s.phase!=='fire'||s.queue[0]!=='E')fail();let a=get(p.a),b=get(p.b);if(a!==g.pending('E')[0]||a.dead||a.fired||b.side!=='P'||b.dead||!losDetails(a,b,tiles).split||losDetails(a,b,tiles).locked)fail();g.losPending={a:a.id,b:b.id};}
