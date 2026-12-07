@@ -1958,6 +1958,11 @@ function restoreCheckpoint(raw){
  const occupied=new Set();for(const u of s.units.filter(u=>!u.dead)){
   const k=key(u.q,u.r);if(occupied.has(k))fail();occupied.add(k);
   if(u.round!==s.round||!['moved','fired','physicalDone','freeFacing','armsReversed'].every(k=>typeof u[k]==='boolean')||![null,'walk','run'].includes(u.standMode))fail();
+  // Fire locations govern physical attack eligibility, and pending heat must
+  // remain a nonnegative integer. Reactor markers are round-bound.
+  if(!Array.isArray(u.firedLocations)||new Set(u.firedLocations).size!==u.firedLocations.length||u.firedLocations.some(l=>!loc.includes(l))||u.added!==undefined&&!integer(u.added,u.weap.reduce((sum,w)=>sum+weapons[w.w][2],0))||![-1,0,1].includes(u.torsoTwist))fail();
+  if(!['voluntaryShutdownRound','restartAttemptRound'].every(k=>u[k]===null||integer(u[k],s.round)&&u[k]>0)||u.voluntaryShutdownRound!==null&&!u.shutdown)fail();
+  if(['move','fire','resolve'].includes(s.phase)&&(u.firedLocations.length||u.added))fail();
  }
  // Match the mirrored deployment rule, independent of subsequent casualties.
  for(let i=0;i<s.units.length/2;i++)if(byId.get('P'+i).name!==byId.get('E'+i).name)fail();
@@ -1968,6 +1973,13 @@ function restoreCheckpoint(raw){
  // free salvo or duplicate limb attack. Resolved orders remain historical:
  // only compare physical geometry while damage has not yet been applied.
  if(new Set(orders.map(o=>o.a)).size!==orders.length||orders.some(o=>!o.a.fired))fail();
+ // Every legal declared shot generates heat and prevents physical use of its
+ // firing limb even when the attack misses. Compare sets, not ordering,
+ // because successful attacks may have been reordered before damage.
+ if(['physical','physicalResolve'].includes(s.phase))for(const u of s.units.filter(u=>!u.dead)){
+  const fired=(orders.find(o=>o.a===u)?.ws??[]).map(j=>u.weap[j]),mounts=new Set(fired.map(w=>w.l)),heat=fired.reduce((n,w)=>n+weapons[w.w][2],0);
+  if(u.firedLocations.length!==mounts.size||u.firedLocations.some(l=>!mounts.has(l))||(u.added??0)!==heat)fail();
+ }
  if(s.phase==='move'&&(orders.length||physicalOrders.length)||['fire','resolve'].includes(s.phase)&&physicalOrders.length)fail();
  const physicalGroups=new Map();
  for(const o of physicalOrders){if(!o.a.physicalDone||o.id!==`${o.limb}:${o.b.id}`||!Number.isInteger(o.tn)||o.tn<2||o.tn>12||!Number.isInteger(o.damage)||o.damage<0||!['normal','punch','kick'].includes(o.hitTable)||typeof o.protectsLegs!=='boolean')fail();if(!physicalGroups.has(o.a))physicalGroups.set(o.a,[]);physicalGroups.get(o.a).push(o);
