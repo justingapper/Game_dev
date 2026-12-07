@@ -1998,6 +1998,22 @@ function restoreCheckpoint(raw){
   if(p.tn!==heatEffects(u.heat).ammo||u.events.at(-1)!==`heat ammunition check ${p.roll}/${p.tn}`||u.added!==0||u.standHeat!==0||p.life!==life)fail();
  }else if(s.heatPending!==undefined)fail();
  if(s.phase==='physicalResolve'&&s.units.some(u=>!u.dead&&!u.physicalDone))fail();
+ // Physical declarations are simultaneous, so no living unit disappears
+ // between the start of the phase and resolution. Passes are not recorded:
+ // match attack groups as a subsequence of the completed initiative prefix.
+ if(['physical','physicalResolve'].includes(s.phase)){
+  const expected=phaseQueue(s.units,s.first),done=expected.length-s.queue.length;
+  if(done<0||s.queue.some((side,i)=>side!==expected[done+i]))fail();
+  let cursor=0,last=null;const seen=new Set();
+  for(const o of physicalOrders){
+   if(o.a.dead||o.b.dead)fail();
+   if(o.a===last)continue;
+   if(seen.has(o.a))fail();seen.add(o.a);last=o.a;
+   while(cursor<done&&expected[cursor]!==o.a.side)cursor++;
+   if(cursor>=done)fail();cursor++;
+  }
+ }
+
  const g=Object.assign(Object.create(Game.prototype),{round:s.round,phase:s.phase,first:s.first,queue:s.queue,tiles,units:s.units,log:s.log,highlights:s.highlights,orders,physicalOrders,phaseReplay:[],...(s.heatPending?{heatPending:s.heatPending}:{})});
  // Restore explicit choices before automatic declaration locks. A human
  // can choose only an unlocked pair, so these sets cannot conflict in a valid save.
