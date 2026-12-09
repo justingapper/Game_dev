@@ -1981,8 +1981,8 @@ function movementMeleeValue(a,targets,tiles,fire){
 // reserve either or both arms for physical attacks. Keep the normal planner
 // for nonadjacent, prone and immobile units. score remains weapon utility;
 // combinedScore is controller utility, never a combat modifier.
-function chooseJointFire(a,targets,tiles,{physicalTargets=targets,fixedSupport=false}={}){
- const cache=new Map(),baseline=fixedSupport?{...chooseFire(a,targets,tiles,cache),supportArm:a.supportArm}:chooseSupportFire(a,targets,tiles,cache);
+function chooseJointFire(a,targets,tiles,{physicalTargets=targets,fixedSupport=false,geometryCache=new Map()}={}){
+ const cache=geometryCache,baseline=fixedSupport?{...chooseFire(a,targets,tiles,cache),supportArm:a.supportArm}:chooseSupportFire(a,targets,tiles,cache);
  const value=f=>1.7*f.score+movementMeleeValue(a,physicalTargets,tiles,f);
  let best={...baseline,combinedScore:value(baseline)};
  if(a.prone||immobile(a)||!physicalTargets.some(b=>distance(a,b)===1))return best;
@@ -2007,11 +2007,13 @@ function chooseJointFire(a,targets,tiles,{physicalTargets=targets,fixedSupport=f
 }
 // Controller heuristic: evaluate legal alternate routes as distinct candidates.
 // Their different final movement segments can change TMM, even at the same hex/facing.
-function chooseMove(a,units,tiles,{defensive=true,combinedMelee=true}={}){
+function chooseMove(a,units,tiles,{defensive=true,combinedMelee=true,jointFire=combinedMelee}={}){
  let occupied=new Set(units.filter(u=>u!==a&&!u.dead).map(u=>key(u.q,u.r))),targets=units.filter(u=>u.side!==a.side&&!u.dead),o=new MoveOrder(a,tiles,occupied,new Set(units.filter(u=>u!==a&&!u.dead&&u.side===a.side).map(u=>key(u.q,u.r)))),best={score:-Infinity,p:null};if(!targets.length)return o;
  let geometryCache=new Map(),shortlist=new Map();
  const melee=(u,fire)=>combinedMelee||!fire.ws.length?movementMeleeValue(u,targets,tiles,fire):0;
- const evaluate=p=>{let temp={...a,...p},d=Math.min(...targets.map(b=>distance(temp,b))),h=tiles.get(key(p.q,p.r)),fire=chooseSupportFire(temp,targets,tiles,geometryCache),shoot=fire.score,risk=movementRisk(a,p,tiles).risk;
+ // Reuse the declaration planner only at adjacent positions; preserve shared LOS geometry.
+ const planFire=u=>jointFire&&combinedMelee&&!u.prone&&!immobile(u)&&targets.some(b=>distance(u,b)===1)?chooseJointFire(u,targets,tiles,{geometryCache}):chooseSupportFire(u,targets,tiles,geometryCache);
+ const evaluate=p=>{let temp={...a,...p},d=Math.min(...targets.map(b=>distance(temp,b))),h=tiles.get(key(p.q,p.r)),fire=planFire(temp),shoot=fire.score,risk=movementRisk(a,p,tiles).risk;
   let score=shoot*1.7+melee(temp,fire)-d*.75+targetModifier(p.steps,p.mode==='jump')*.5+(h.terrain==='woods'?1:h.terrain==='heavy'?1.5:0)+h.elevation*.4-moveHeat(p.mode,p.steps)*.15-risk*4;
   if(score>best.score+1e-9)best={score,p};
   if(defensive){const k=`${p.q},${p.r},${p.face},${p.mode},${p.steps}`;let old=shortlist.get(k);if(!old||score>old.score+1e-9)shortlist.set(k,{score,p});}};
@@ -2021,7 +2023,7 @@ function chooseMove(a,units,tiles,{defensive=true,combinedMelee=true}={}){
    let alt=o.alternateRange(mode).get(key(p.q,p.r))?.find(x=>x.face===p.face);
    if(alt&&!alt.minimum&&movementRisk(a,alt,tiles).risk<movementRisk(a,p,tiles).risk-1e-12)evaluate({...alt,route:'avoid'});
   }}
- let h=tiles.get(key(a.q,a.r)),held={...a,mode:a.standMode||'hold',steps:0},heldFire=chooseSupportFire(held,targets,tiles,geometryCache),hold=heldFire.score*1.7+melee(held,heldFire)-Math.min(...targets.map(b=>distance(a,b)))*.75+(h.terrain==='woods'?1:h.terrain==='heavy'?1.5:0)+h.elevation*.4-moveHeat(a.standMode||'hold',0)*.15-movementRisk(a,null,tiles).risk*4;
+ let h=tiles.get(key(a.q,a.r)),held={...a,mode:a.standMode||'hold',steps:0},heldFire=planFire(held),hold=heldFire.score*1.7+melee(held,heldFire)-Math.min(...targets.map(b=>distance(a,b)))*.75+(h.terrain==='woods'?1:h.terrain==='heavy'?1.5:0)+h.elevation*.4-moveHeat(a.standMode||'hold',0)*.15-movementRisk(a,null,tiles).risk*4;
  // Bounded second pass: compare incoming normal-shot exposure at the most
  // promising legal positions, plus holding. This is a controller heuristic,
  // not a combat modifier. Use conservative maximum across alternate LOS paths.
