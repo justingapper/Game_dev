@@ -1983,7 +1983,15 @@ function movementMeleeValue(a,targets,tiles,fire){
 // combinedScore is controller utility, never a combat modifier.
 function chooseJointFire(a,targets,tiles,{physicalTargets=targets,fixedSupport=false,geometryCache=new Map()}={}){
  const cache=geometryCache,baseline=fixedSupport?{...chooseFire(a,targets,tiles,cache),supportArm:a.supportArm}:chooseSupportFire(a,targets,tiles,cache);
- const value=f=>1.7*f.score+movementMeleeValue(a,physicalTargets,tiles,f);
+ // For a fixed hypothetical position, physical legality and expected damage
+ // depend on torso orientation and which limbs fired, not the ranged target,
+ // aim, or individual weapons. The cache is local to this planning call.
+ const meleeCache=new Map();
+ const value=f=>{
+  const limbs=f.ws.reduce((mask,j)=>mask|({LA:1,RA:2,LL:4,RL:8}[a.weap[j].l]||0),0),k=f.tw*16+limbs;
+  if(!meleeCache.has(k))meleeCache.set(k,movementMeleeValue(a,physicalTargets,tiles,f));
+  return 1.7*f.score+meleeCache.get(k);
+ };
  let best={...baseline,combinedScore:value(baseline)};
  if(a.prone||immobile(a)||!physicalTargets.some(b=>distance(a,b)===1))return best;
  const consider=f=>{let combinedScore=value(f);if(combinedScore>best.combinedScore+1e-9)best={...f,combinedScore};};
@@ -1995,8 +2003,13 @@ function chooseJointFire(a,targets,tiles,{physicalTargets=targets,fixedSupport=f
    let k=`${a.q},${a.r},${+a.prone}|${b.q},${b.r},${+b.prone},${b.face}`,geometry=cache.get(k);
    if(!geometry){geometry=prepareFireGeometry(a,b,tiles);cache.set(k,geometry);}
    const choices=a.weap.map(x=>fireChoice(a,b,x,tiles,tw,geometry));
+   // Masks that exclude no additional usable weapons yield exactly the
+   // same optimizer inputs. Keep the first occurrence to preserve ties.
+   const seen=new Set();
    for(let mask=0;mask<4;mask++){
-    const eligible=choices.filter(c=>!(mask&1&&c.x.l==='LA')&&!(mask&2&&c.x.l==='RA'));
+    const eligible=choices.filter(c=>c.tn<=12&&!(mask&1&&c.x.l==='LA')&&!(mask&2&&c.x.l==='RA'));
+    const signature=eligible.map(c=>c.x.j).join(',');
+    if(seen.has(signature))continue;seen.add(signature);
     const plan=optimizeSalvo(a,eligible,tile),ws=plan.items.map(c=>c.x.j),aims={};
     for(let c of plan.items)if(c.aim!==null)aims[c.x.j]=c.aim;
     consider({a,b,ws,tw,aims,score:plan.score,supportArm:a.supportArm});
