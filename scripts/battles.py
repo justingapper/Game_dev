@@ -1,4 +1,4 @@
-"""Replay every v1.27 candidate receipt. This check never updates expected results."""
+"""Replay every v1.28 candidate receipt. This check never updates expected results."""
 import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -26,9 +26,9 @@ def replay(name):
 
 
 def main():
-    expected = json.loads((ROOT / "v127-battles.json").read_text())
+    expected = json.loads((ROOT / "v128-battles.json").read_text())
     if expected.keys() != JOBS.keys() or sum(map(len, expected.values())) != 32:
-        raise SystemExit("Incomplete v1.27 battle baseline")
+        raise SystemExit("Incomplete v1.28 battle baseline")
     with ThreadPoolExecutor(max_workers=2) as pool:
         actual = dict(zip(JOBS, pool.map(replay, JOBS)))
     mismatches = [key for key in JOBS if actual[key] != expected[key]]
@@ -40,7 +40,7 @@ def main():
     # Roster and checkpoint harnesses assert game over internally and omit phase.
     if any(row.get("phase", "over") != "over" or (row["blue"] > 0) == (row["red"] > 0)
            for row in rows):
-        raise SystemExit("Expected a decisive end to every v1.27 battle")
+        raise SystemExit("Expected a decisive end to every v1.28 battle")
     restores = sum(row.get("checkpoints", 0) for row in rows)
     blue = sum(row["blue"] > 0 for row in rows)
     print(f"Matched {len(rows)} battles with {restores} restores "

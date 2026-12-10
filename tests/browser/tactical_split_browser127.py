@@ -1,6 +1,6 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-html=Path('battletech-v127.html').read_text()
+html=Path('battletech-v128.html').read_text()
 fixture='''()=>{g=new Game([3,0,0]);for(let t of g.tiles.values())Object.assign(t,{terrain:'clear',elevation:0,depth:0});let [b,c,d,a,e1,e2]=g.units;for(const [u,q,r,face] of [[a,10,6,3],[b,8,4,0],[c,12,5,0],[d,25,0,0],[e1,23,7,3],[e2,22,8,3]])Object.assign(u,{q,r,face});g.first='E';g.queue=phaseQueue(g.units,'E');while(g.phase==='move')g.commitMove(g.movementOrder(g.pending(g.queue[0])[0]));fireDrafts.clear();advance(false);}'''
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'])

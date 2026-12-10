@@ -37,10 +37,13 @@ export function choosePhysical(a,targets,tiles){let os=physicalOptions(a,targets
 const limbLabel=l=>({LA:'left arm',RA:'right arm',LL:'left leg',RL:'right leg'}[l]||l);
 export function resolvePhysical(orders,units,tiles,dice={roll,die:d6}){
  for(let u of units.filter(u=>!u.dead))beginDamagePhase(u);
- // Freeze rolls, hit locations and attack directions before applying any damage.
- let attacks=orders.map(o=>{let r=dice.roll(),zone=attackZone(o.a,o.b),arc=zone==='rear'?'front':zone,rear=zone==='rear',i=null,hit=null,locationRoll=null;
- if(r>=o.tn){locationRoll=o.hitTable==='normal'?dice.roll():dice.die();if(o.hitTable==='normal')hit=locationRoll;i=physicalHitLocation(o,arc,locationRoll);}return {...o,r,rear,i,hit,locationRoll};});
- let events=[];for(let o of attacks){let {a,b,r,tn,kick,i,hit,rear}=o;let name=kick?'kick':'punch';o.before=visualState(b);o.appliedDamage=0;o.effects=[];if(r<tn){if(kick)a.phasePSR++;o.after=visualState(b);o.report=`${unitLabel(a)} ${name} → ${unitLabel(b)}: misses (${r}/${tn}; ${limbLabel(o.limb)})`;events.push(o.report);continue;}let pre=b.phaseDamage||0,priorEvents=b.events.length;
+ // BMM pp.32, 40–41: make all attack rolls before damage; resolve
+ // each hit location and its complete damage/critical effects before the next.
+ // Preserve the original attack directions and options so damage cannot cancel
+ // any already-declared attack in this phase.
+ let attacks=orders.map(o=>{let r=dice.roll(),zone=attackZone(o.a,o.b),arc=zone==='rear'?'front':zone;return {...o,r,arc,rear:zone==='rear',i:null,hit:null,locationRoll:null};});
+ let events=[];for(let o of attacks){let {a,b,r,tn,kick,rear}=o;let name=kick?'kick':'punch';o.before=visualState(b);o.appliedDamage=0;o.effects=[];if(r<tn){if(kick)a.phasePSR++;o.after=visualState(b);o.report=`${unitLabel(a)} ${name} → ${unitLabel(b)}: misses (${r}/${tn}; ${limbLabel(o.limb)})`;events.push(o.report);continue;}
+ o.locationRoll=o.hitTable==='normal'?dice.roll():dice.die();if(o.hitTable==='normal')o.hit=o.locationRoll;o.i=physicalHitLocation(o,o.arc,o.locationRoll);let {i,hit}=o;let pre=b.phaseDamage||0,priorEvents=b.events.length;
  if(kick)b.phasePSR++;let damage=o.damage,label;
  let adjustment=physicalDamageAt(o,i,tiles);damage=adjustment.damage;damageAt(b,i,damage,rear,dice,false,hit===2);label=loc[i];
  o.appliedDamage=(b.phaseDamage||0)-pre;o.effects=b.events.slice(priorEvents);o.after=visualState(b);o.report=`${unitLabel(a)} ${name} → ${unitLabel(b)}: ${o.appliedDamage} applied damage (${label}, ${r}/${tn}; ${limbLabel(o.limb)}; ${o.hitTable} location ${o.locationRoll} → ${label})${adjustment.reason?` · ${o.damage} base → ${damage} (${adjustment.reason})`:""}`;events.push(o.report);

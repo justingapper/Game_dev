@@ -373,3 +373,15 @@ Scenario geometry only. No rule or canonical record changes. All prior verificat
 - [x] 566 fresh Node regression passes, six new tactical cases; 77/77 fresh Chromium scripts/214 scenarios, plus two captured scenarios. Narrow viewport defensive LOS screenshot inspected. 29 historic seeded battles/1,707 restores exact; seeds 125/126/127 split and tactical battles independently replayed exactly, adding 88/94/54 restores. 32 distinct battles, 1,943 restorations excluding duplicate replay. New seed 127: 5 rounds, 66 attacks, four split shots in one split salvo, two interactive prompts. 11 new receipt validation tests and full release gate passed. Nine game modules and seven default boards unchanged.
 - [x] Published only main/index.html after reading previous blob ec1422ec1eb11df1c828bc5e101cb3165ae28fb7. New blob 3ccdeecaf541c1319da7d07ec8f48c8e5767d18d verified before update and on main/pinned commit; commit ed79a1b332090a7998028aa3c720e92dcabc6b21. Live deployment unverified (DNS and web retrieval unavailable).
 - [ ] Greedy declaration-only AI search not exhaustive; movement preview remains prior planner. Broad tactical benchmarking, indirect fire, additional physical/displacement/phase timing, water, full rules audit, native Safari/device testing, compact hit recipient presentation, art and overall acceptance remain open.
+
+
+## v1.28 candidate — December 10, 2026
+- [x] Physical attack roll ordering corrected, with all declared to-hit rolls made before damage and per-hit location/critical effects resolved in order (BMM pp.32, 40–41). Three exact typed-dice tests and two viewport cases. Both private manuals located, BMM examined; public indexed errata v7.01 confirms existing water partial cover behavior, no new water change.
+- [x] 569/569 regressions; 32 completed battle scenario receipts, 1480 checkpoint restores, independent tactical replay matches. Historical seeded outcomes changed intentionally; old baselines preserved. 35/78 browser scripts, 83 scenarios passed.
+- [ ] Full browser and independent changed-outcome replay gate, comprehensive rules, push/charge/DFA/displacement, indirect fire, device/AI/art checks still outstanding. Not published.
+
+## Git migration · 10 December 2026
+
+- [x] Both versions reproduced from modular source. All 32 v1.28 battle cases replayed twice against the archived outcomes with 1,480 checkpoint restorations per run. Separate v1.27 results retained.
+- [ ] Review the 11 winner changes and other outcome differences. Complete the browser suite and physical device checks before claiming coverage. See [handoff evidence](handoff.md).
+- [ ] No new rule or record-sheet verification in this migration. Existing unresolved items remain open.

@@ -4,7 +4,7 @@ import json, subprocess, sys
 base=Path(__file__).parent
 subprocess.run([sys.executable,str(base/'build.py')],check=True)
 site=base/'site';site.mkdir(exist_ok=True)
-html=(base/'battletech-v127.html').read_text().replace('<style>', '<meta name="theme-color" content="#102027"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><style>',1)
+html=(base/'battletech-v128.html').read_text().replace('<style>', '<meta name="theme-color" content="#102027"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><style>',1)
 html=html.replace('</body>','''<script>if('serviceWorker' in navigator && window.isSecureContext){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline install unavailable',e));}</script></body>''',1)
 (site/'index.html').write_text(html)
 manifest={'name':'BattleTech Tactical Command — development build','short_name':'Tactical Command','start_url':'./','scope':'./','display':'standalone','theme_color':'#102027','background_color':'#0b141a','icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':'any'} for n in [192,512]]}

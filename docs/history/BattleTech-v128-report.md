@@ -1,0 +1,14 @@
+# BattleTech v1.28 candidate — December 10, 2026
+Recovered the exact v1.27 published source archive and confirmed its standalone SHA-256 against the previous release. Corrected physical attack sequencing: roll all attack targets before damage, freeze declared attack geometry, then roll each hit location and resolve all associated damage/critical effects before rolling the next location. Already-declared reciprocal attacks still execute after losing an attacking limb. No new combat types, statistics, or modifiers. This is an intentional deterministic random-consumption change, not an AI improvement.
+
+## Rules review
+Recovered both private rulebooks by Library search (BattleMech Manual 2017 and Total Warfare 7th printing 2021); inspected BattleMech Manual printed pp.32, 34–35, 38–43, 64, including damage resolution sequence and simultaneous physical declarations. Reviewed publisher-indexed BattleMech Manual errata v7.01 pp.3–5 and AGoAC errata v8.01 p.3. Water partial cover already implements the corrected biped rule, not the superseded 2017 text; no water logic changed. Direct public PDF retrieval and screenshot failed. Total Warfare located but not comprehensively reviewed. No private book text, PDFs or artwork included.
+
+## Verification
+- Exact standalone SHA-256 `d560a586ead1694d25a241bb09dad92beb16f7b51e33f50b4b41b5b6378d1bfa`. 569/569 Node regression tests; 17/17 targeted deterministic tests, including three new tests with exact typed dice tape. New desktop 1440×900 and mobile 390×844 browser test passes.
+- 35/78 browser scripts / 83 passing scenarios; remaining browser batch stopped before completion. No failing completed browser script reported.
+- 32 completed battle scenario receipts across normal, checkpoint, roster, split-fire, AI, and 21 terrain layouts; 1480 checkpoint restorations. Independent tactical replay exact. Other independent replays remain required. Historical outcomes have changed intentionally because the dice order changes; do not silently approve or overwrite previous baselines. See `*-v128.txt` vs prior `*-v127.txt` receipts. The completed scenario set has 8 Blue wins and 24 Red wins; repeated seed/fixture cases are not independent AI performance measurements.
+- Publication withheld: exact full browser gate incomplete, new deterministic outcomes require independent replay review and revised gate. v1.27 remains the last verified publication. No GitHub write attempted.
+
+## Remaining work
+Complete remaining browser tests, replay all changed battle receipts and evaluate differences, create exact-build release gate; physical-device Safari, push/charge/DFA/displacement, indirect fire, heat timing, critical/PSR edge cases, full rules audit, AI benchmark and art still outstanding. No need for user testing. Preserve candidate and old baselines separately.

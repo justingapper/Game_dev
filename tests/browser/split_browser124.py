@@ -1,6 +1,6 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-html=Path('battletech-v127.html').read_text()
+html=Path('battletech-v128.html').read_text()
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'])
  for w,h in [(1440,900),(390,844)]:

@@ -13,6 +13,7 @@ if not VERSION.isdigit():
     raise SystemExit("VERSION must be a numeric build suffix")
 BUNDLE = f"battletech-v{VERSION}.html"
 ORIGINAL = {
+    "128": "d560a586ead1694d25a241bb09dad92beb16f7b51e33f50b4b41b5b6378d1bfa",
     "127": "75b316f28ca0546e88f6038a7ff393f0c5a173cf84bce2a5da8623d1c0fc8d6f",
 }
 SOURCES = ("src", "assets", "scripts", "tests/unit", "tests/browser",
@@ -37,7 +38,10 @@ def main():
     parser.add_argument("task", choices=["build", "pwa", "verify-import", "unit", "browser",
                                         "battles", "check"])
     parser.add_argument("files", nargs="*", help="Unit or browser test filenames")
+    parser.add_argument("--list", action="store_true", help="Validate and list browser tests without launching")
     args = parser.parse_args()
+    if args.list and args.task != "browser":
+        parser.error("--list is for browser tests")
     if args.files and args.task not in ("unit", "browser"):
         parser.error("Only unit and browser take test filenames")
     if not __debug__:
@@ -77,6 +81,8 @@ def main():
             tests = sorted(p.name for p in work.glob("*.test.mjs"))
             if not tests or set(args.files) - set(tests):
                 raise SystemExit("No unit tests found or unknown unit test filename")
+            if not args.files and VERSION == "128" and len(tests) < 119:
+                raise SystemExit("Incomplete v1.28 unit test suite")
             run("node", "--test", "--test-concurrency=4", *(args.files or tests))
             if not args.files:
                 run("node", "compare_default121.mjs")
@@ -85,10 +91,13 @@ def main():
         if args.task in ("battles", "check"):
             python("battles.py")
         if args.task in ("browser", "check"):
-            python("browser.py", *args.files)
+            python("browser.py", *args.files, *(["--list"] if args.list else []))
             if not args.files:
-                python("browser.py", "split_visual125.py")
+                python("browser.py", "split_visual125.py", *(["--list"] if args.list else []))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except subprocess.CalledProcessError as failure:
+        raise SystemExit(failure.returncode) from None
