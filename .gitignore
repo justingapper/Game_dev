@@ -1,0 +1,10 @@
+/.work/
+/dist/
+/.venv/
+/node_modules/
+__pycache__/
+*.py[cod]
+*.zip
+*.pdf
+*.exit
+.DS_Store

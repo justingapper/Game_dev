@@ -1,0 +1,407 @@
+{
+  "simulate": [
+    {
+      "seed": 43,
+      "round": 33,
+      "phase": "over",
+      "blue": 0,
+      "red": 1,
+      "shots": 299,
+      "hits": 144,
+      "physical": 25,
+      "aimed": 13
+    },
+    {
+      "seed": 71,
+      "round": 20,
+      "phase": "over",
+      "blue": 0,
+      "red": 2,
+      "shots": 242,
+      "hits": 136,
+      "physical": 24,
+      "aimed": 6
+    },
+    {
+      "seed": 113,
+      "round": 16,
+      "phase": "over",
+      "blue": 2,
+      "red": 0,
+      "shots": 193,
+      "hits": 127,
+      "physical": 22,
+      "aimed": 20
+    }
+  ],
+  "roster27": [
+    {
+      "seed": 247,
+      "ids": [
+        2,
+        7,
+        14
+      ],
+      "tons": 165,
+      "round": 25,
+      "blue": 1,
+      "red": 0,
+      "shots": 236,
+      "hits": 119
+    },
+    {
+      "seed": 428,
+      "ids": [
+        0,
+        3,
+        6,
+        10,
+        12
+      ],
+      "tons": 230,
+      "round": 18,
+      "blue": 0,
+      "red": 2,
+      "shots": 250,
+      "hits": 134
+    }
+  ],
+  "checkpoint47": [
+    {
+      "seed": 43,
+      "round": 33,
+      "blue": 0,
+      "red": 1,
+      "checkpoints": 399,
+      "rollCheckpoints": 33
+    },
+    {
+      "seed": 71,
+      "round": 20,
+      "blue": 0,
+      "red": 2,
+      "checkpoints": 267,
+      "rollCheckpoints": 20
+    }
+  ],
+  "checkpoint65": [
+    {
+      "seed": 43,
+      "round": 33,
+      "blue": 0,
+      "red": 1,
+      "checkpoints": 465,
+      "physicalCheckpoints": 66
+    },
+    {
+      "seed": 71,
+      "round": 20,
+      "blue": 0,
+      "red": 2,
+      "checkpoints": 315,
+      "physicalCheckpoints": 48
+    }
+  ],
+  "simulate_layout120": [
+    {
+      "biome": "woodland",
+      "seed": 821,
+      "round": 22,
+      "phase": "over",
+      "blue": 1,
+      "red": 0,
+      "shots": 173,
+      "hits": 99,
+      "checkpoints": 22
+    },
+    {
+      "biome": "alpine",
+      "seed": 822,
+      "round": 13,
+      "phase": "over",
+      "blue": 0,
+      "red": 2,
+      "shots": 118,
+      "hits": 73,
+      "checkpoints": 13
+    },
+    {
+      "biome": "badlands",
+      "seed": 823,
+      "round": 9,
+      "phase": "over",
+      "blue": 0,
+      "red": 2,
+      "shots": 104,
+      "hits": 60,
+      "checkpoints": 9
+    },
+    {
+      "biome": "snow",
+      "seed": 824,
+      "round": 12,
+      "phase": "over",
+      "blue": 2,
+      "red": 0,
+      "shots": 141,
+      "hits": 93,
+      "checkpoints": 12
+    },
+    {
+      "biome": "ash",
+      "seed": 825,
+      "round": 13,
+      "phase": "over",
+      "blue": 3,
+      "red": 0,
+      "shots": 103,
+      "hits": 56,
+      "checkpoints": 13
+    },
+    {
+      "biome": "scenic",
+      "seed": 826,
+      "round": 10,
+      "phase": "over",
+      "blue": 0,
+      "red": 2,
+      "shots": 105,
+      "hits": 65,
+      "checkpoints": 10
+    }
+  ],
+  "simulate_split125": [
+    {
+      "seed": 125,
+      "phase": "over",
+      "round": 7,
+      "blue": 0,
+      "red": 2,
+      "splitShots": 2,
+      "shots": 106,
+      "checkpoints": 88
+    }
+  ],
+  "simulate_split126": [
+    {
+      "seed": 126,
+      "phase": "over",
+      "round": 9,
+      "blue": 0,
+      "red": 1,
+      "splitShots": 3,
+      "shots": 97,
+      "checkpoints": 94
+    }
+  ],
+  "simulate_tactical127": [
+    {
+      "seed": 127,
+      "phase": "over",
+      "round": 5,
+      "blue": 0,
+      "red": 2,
+      "shots": 66,
+      "splitSalvos": 1,
+      "splitShots": 4,
+      "prompts": 2,
+      "checkpoints": 54
+    }
+  ],
+  "variant-valley-ridge": [
+    {
+      "biome": "valley",
+      "variant": "ridge",
+      "seed": 901,
+      "round": 15,
+      "phase": "over",
+      "blue": 1,
+      "red": 0,
+      "shots": 128,
+      "hits": 74,
+      "checkpoints": 15
+    }
+  ],
+  "variant-valley-basin": [
+    {
+      "biome": "valley",
+      "variant": "basin",
+      "seed": 902,
+      "round": 13,
+      "phase": "over",
+      "blue": 2,
+      "red": 0,
+      "shots": 104,
+      "hits": 77,
+      "checkpoints": 13
+    }
+  ],
+  "variant-woodland-ridge": [
+    {
+      "biome": "woodland",
+      "variant": "ridge",
+      "seed": 903,
+      "round": 14,
+      "phase": "over",
+      "blue": 0,
+      "red": 1,
+      "shots": 133,
+      "hits": 71,
+      "checkpoints": 14
+    }
+  ],
+  "variant-woodland-basin": [
+    {
+      "biome": "woodland",
+      "variant": "basin",
+      "seed": 904,
+      "round": 15,
+      "phase": "over",
+      "blue": 0,
+      "red": 2,
+      "shots": 107,
+      "hits": 62,
+      "checkpoints": 15
+    }
+  ],
+  "variant-alpine-ridge": [
+    {
+      "biome": "alpine",
+      "variant": "ridge",
+      "seed": 905,
+      "round": 16,
+      "phase": "over",
+      "blue": 1,
+      "red": 0,
+      "shots": 163,
+      "hits": 112,
+      "checkpoints": 16
+    }
+  ],
+  "variant-alpine-basin": [
+    {
+      "biome": "alpine",
+      "variant": "basin",
+      "seed": 906,
+      "round": 14,
+      "phase": "over",
+      "blue": 1,
+      "red": 0,
+      "shots": 132,
+      "hits": 95,
+      "checkpoints": 14
+    }
+  ],
+  "variant-badlands-ridge": [
+    {
+      "biome": "badlands",
+      "variant": "ridge",
+      "seed": 907,
+      "round": 10,
+      "phase": "over",
+      "blue": 2,
+      "red": 0,
+      "shots": 111,
+      "hits": 76,
+      "checkpoints": 10
+    }
+  ],
+  "variant-badlands-basin": [
+    {
+      "biome": "badlands",
+      "variant": "basin",
+      "seed": 908,
+      "round": 15,
+      "phase": "over",
+      "blue": 0,
+      "red": 1,
+      "shots": 137,
+      "hits": 81,
+      "checkpoints": 15
+    }
+  ],
+  "variant-snow-ridge": [
+    {
+      "biome": "snow",
+      "variant": "ridge",
+      "seed": 909,
+      "round": 13,
+      "phase": "over",
+      "blue": 2,
+      "red": 0,
+      "shots": 134,
+      "hits": 76,
+      "checkpoints": 13
+    }
+  ],
+  "variant-snow-basin": [
+    {
+      "biome": "snow",
+      "variant": "basin",
+      "seed": 910,
+      "round": 13,
+      "phase": "over",
+      "blue": 2,
+      "red": 0,
+      "shots": 136,
+      "hits": 89,
+      "checkpoints": 13
+    }
+  ],
+  "variant-ash-ridge": [
+    {
+      "biome": "ash",
+      "variant": "ridge",
+      "seed": 911,
+      "round": 9,
+      "phase": "over",
+      "blue": 0,
+      "red": 3,
+      "shots": 99,
+      "hits": 72,
+      "checkpoints": 9
+    }
+  ],
+  "variant-ash-basin": [
+    {
+      "biome": "ash",
+      "variant": "basin",
+      "seed": 912,
+      "round": 12,
+      "phase": "over",
+      "blue": 0,
+      "red": 1,
+      "shots": 84,
+      "hits": 50,
+      "checkpoints": 12
+    }
+  ],
+  "variant-scenic-ridge": [
+    {
+      "biome": "scenic",
+      "variant": "ridge",
+      "seed": 913,
+      "round": 16,
+      "phase": "over",
+      "blue": 1,
+      "red": 0,
+      "shots": 137,
+      "hits": 80,
+      "checkpoints": 16
+    }
+  ],
+  "variant-scenic-basin": [
+    {
+      "biome": "scenic",
+      "variant": "basin",
+      "seed": 914,
+      "round": 7,
+      "phase": "over",
+      "blue": 0,
+      "red": 3,
+      "shots": 68,
+      "hits": 41,
+      "checkpoints": 7
+    }
+  ]
+}

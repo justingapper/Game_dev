@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {table,cluster,loc,makeUnit,losDetails,shotDetails,aimLocations,validateSalvo} from './combat.mjs';
+import {Game,makeBoard,expected} from './game.mjs';import {checkpoint} from './save.mjs';import {odds} from './engine.mjs';
+// Independent row-oriented oracle: Catalyst AGoAC 1st SLDF printing, p.23 (PDF p.25).
+const hitRows=['LT CT RT','LL RA RL','LA RA RA','LA RL RA','LL RT RL','LT CT RT','CT LT CT','RT LL LT','RA LA LA','RL LA LL','H H H'];
+const clusterRows=[[1,1,1,2,3,5,6],[1,2,2,2,3,5,6],[1,2,2,3,4,6,9],[1,2,3,3,6,9,12],[1,2,3,4,6,9,12],[1,3,3,4,6,9,12],[2,3,3,4,6,9,12],[2,3,4,5,8,12,16],[2,3,4,5,8,12,16],[2,4,5,6,10,15,20],[2,4,5,6,10,15,20]];
+test('all 33 normal hit-location entries agree with publisher table',()=>{for(let j=0;j<11;j++)assert.deepEqual(['left','front','right'].map(k=>loc[table[k][j]]),hitRows[j].split(' '),`roll ${j+2}`);});
+test('all 77 missile cluster entries agree with publisher table',()=>{for(let j=0;j<11;j++)assert.deepEqual([2,4,5,6,10,15,20].map(k=>cluster[k][j]),clusterRows[j],`roll ${j+2}`);});
+test('expected damage agrees with exhaustive 36×36 attack and cluster rolls',()=>{for(let [w,rack,damage] of [['SRM2',2,2],['SRM4',4,2],['SRM6',6,2],['LRM5',5,1],['LRM10',10,1],['LRM15',15,1],['LRM20',20,1]])for(let tn=2;tn<=13;tn++){let total=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++)for(let d=1;d<=6;d++)if(a+b>=tn)total+=damage*clusterRows[c+d-2][[2,4,5,6,10,15,20].indexOf(rack)];assert(Math.abs(expected({w},tn)-total/1296)<1e-12);}});
+test('off-board attacker or defender blocks LOS, aimed and normal shots',()=>{let t=makeBoard(),a=makeUnit(4,'P',0,0,0),b=makeUnit(4,'E',0,2,0),w=a.weap[1];assert(!losDetails(a,b,t).blocked);for(let u of [a,b]){let q=u.q;u.q=-100;b.shutdown=true;assert.equal(losDetails(a,b,t).reason,'Endpoint outside battlefield');assert.equal(shotDetails(a,b,w,t).tn,99);assert.deepEqual(aimLocations(a,b,w,t),[]);assert.throws(()=>validateSalvo(a,b,[1],t),/Endpoint outside battlefield/);u.q=q;}});

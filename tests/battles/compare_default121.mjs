@@ -1,0 +1,2 @@
+import {makeBoard,boardLayouts} from './game.mjs';import {createHash} from 'node:crypto';import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';
+let baseline=JSON.parse(readFileSync(new URL('./default-board120-digests.json',import.meta.url)));assert.deepEqual(Object.keys(baseline),Object.keys(boardLayouts));for(let b of Object.keys(baseline))assert.equal(createHash('sha256').update(JSON.stringify([...makeBoard(b)])).digest('hex'),baseline[b],b);console.log('PASS: all 7 default boards match v1.20 canonical bytes');

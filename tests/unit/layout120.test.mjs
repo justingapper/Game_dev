@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Game,makeBoard,boardLayouts} from './game.mjs';
+import {key,dirs,terrainLevel,validTerrainLevel,paths} from './engine.mjs';
+import {checkpoint,restoreCheckpoint} from './save.mjs';
+import {terrainBiomes} from './terrain-art.mjs';
+const ids=Object.keys(boardLayouts),signature=m=>JSON.stringify([...m]);
+function dryReach(m,start){let seen=new Set([key(start.q,start.r)]),queue=[start];for(let i=0;i<queue.length;i++){let h=queue[i];for(let [dq,dr] of dirs){let k=key(h.q+dq,h.r+dr),n=m.get(k);if(!n||seen.has(k)||n.terrain==='water'||Math.abs(terrainLevel(n)-terrainLevel(h))>2)continue;seen.add(k);queue.push(n);}}return seen;}
+test('all seven biome layouts distinct, deterministic, no dice',()=>{let random=Math.random;try{Math.random=()=>{throw Error('layout used dice')};assert.deepEqual(ids,Object.keys(terrainBiomes));assert.equal(new Set(ids.map(b=>signature(makeBoard(b)))).size,7);for(let b of ids)assert.equal(signature(makeBoard(b)),signature(makeBoard(b)));assert.equal(signature(makeBoard()),signature(makeBoard('valley')));assert.throws(()=>makeBoard('unknown'));assert.throws(()=>makeBoard('__proto__'));}finally{Math.random=random;}});
+for(let b of ids)test(`${b}: symmetric legal hexes, dry deployment lanes, legal movement, checkpoint round trip`,()=>{const g=new Game([4,4,4,4,4],b),m=g.tiles;assert.equal(m.size,544);for(let [k,h] of m){assert.equal(k,key(h.q,h.r));assert.ok(['clear','woods','heavy','water','rough','rubble'].includes(h.terrain)&&validTerrainLevel(h));assert.equal(h.q,h.c-Math.floor(h.r/2));const other=m.get(key(26-h.q,15-h.r));assert.deepEqual([h.terrain,h.elevation,h.bridge],[other.terrain,other.elevation,other.bridge]);}const reach=dryReach(m,g.units[0]);for(let u of g.units){let k=key(u.q,u.r);assert.ok(reach.has(k),`${b} disconnected ${u.id}`);assert.equal(m.get(k).terrain,'clear');assert.equal(m.get(k).elevation,0);assert.ok([...paths(u,m,new Set(g.units.filter(v=>v!==u).map(v=>key(v.q,v.r))),'walk').keys()].some(x=>x!==k));}assert.equal(checkpoint(restoreCheckpoint(checkpoint(g))),checkpoint(g));});

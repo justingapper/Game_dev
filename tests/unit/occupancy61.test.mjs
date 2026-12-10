@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {Game,phaseQueue} from './game.mjs';import {checkpoint,restoreCheckpoint} from './save.mjs';
+function reject(g,edit){let s=JSON.parse(checkpoint(g));edit(s);assert.throws(()=>restoreCheckpoint(JSON.stringify(s)),/Incompatible or damaged battle save/);}
+test('overlapping living Mechs cannot be restored, regardless of lance or posture',()=>{let g=new Game([4,4,4]);for(let j of [1,3])reject(g,s=>Object.assign(s.units[j],{q:s.units[0].q,r:s.units[0].r,prone:true}));});
+test('a destroyed Mech sharing a hex with a living Mech does not block restoration',()=>{let g=new Game([4,4,4]),a=g.units[0],b=g.units[1];Object.assign(b,{q:a.q,r:a.r,dead:true,moved:true,round:0});g.queue=phaseQueue(g.units,g.first);let raw=checkpoint(g);assert.equal(checkpoint(restoreCheckpoint(raw)),raw);});
+test('living activation flags and round must be exact types and current, even when queue counts match',()=>{let g=new Game([4,4,4]);for(let edit of [u=>u.moved=0,u=>u.fired='false',u=>delete u.physicalDone,u=>u.freeFacing=1,u=>u.armsReversed=null,u=>u.round--,u=>u.standMode='jump'])reject(g,s=>edit(s.units[0]));});

@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {terrainRelief,terrainSurface,terrainXY} from './terrain-art.mjs';
+import {makeBoard} from './game.mjs';
+test('relief is deterministic, finite, bounded and does not modify board',()=>{let b=makeBoard(),before=JSON.stringify([...b]),a=terrainRelief(b),c=terrainRelief(b);assert.deepEqual(a.z,c.z);assert.deepEqual(a.wet,c.wet);assert.deepEqual(terrainSurface(a),terrainSurface(c));assert.equal(JSON.stringify([...b]),before);assert.ok(a.z.every(v=>Number.isFinite(v)&&v>=-1.00001&&v<=2.00001));assert.ok(a.wet.every(v=>v>=0&&v<=1.00001));assert.ok(terrainSurface(a).some(v=>v>0));});
+test('flat level stays flat and one raised tile has smooth continuous relief',()=>{let b=makeBoard();for(const h of b.values()){h.elevation=0;h.terrain='clear';}let flat=terrainRelief(b);assert.ok(flat.z.every(v=>v===0));let h=b.get('9,7');h.elevation=2;let f=terrainRelief(b),[x,y]=terrainXY(h.q,h.r,'overhead'),i=Math.round(x/f.step),j=Math.round(y/f.step),v=f.z[j*f.cols+i];assert.ok(v>.4);assert.ok(f.z[j*f.cols+i+10]<v);for(let dy=-10;dy<=10;dy++)for(let dx=-10;dx<10;dx++)assert.ok(Math.abs(f.z[(j+dy)*f.cols+i+dx]-f.z[(j+dy)*f.cols+i+dx+1])<.15);});
+test('water depth changes affect cosmetic relief without changing wet extent',()=>{let b=makeBoard(),h=[...b.values()].find(x=>x.terrain==='water'),a=terrainRelief(b);h.depth=2;let c=terrainRelief(b);assert.deepEqual(a.wet,c.wet);assert.notDeepEqual(a.z,c.z);assert.notDeepEqual(terrainSurface(a),terrainSurface(c));});
