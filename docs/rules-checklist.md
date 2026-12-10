@@ -383,5 +383,6 @@ Scenario geometry only. No rule or canonical record changes. All prior verificat
 ## Git migration · 10 December 2026
 
 - [x] Both versions reproduced from modular source. All 32 v1.28 battle cases replayed twice against the archived outcomes with 1,480 checkpoint restorations per run. Separate v1.27 results retained.
-- [ ] Review the 11 winner changes and other outcome differences. Complete the browser suite and physical device checks before claiming coverage. See [handoff evidence](handoff.md).
+- [x] [Full GitHub browser run](https://github.com/justingapper/Game_dev/actions/runs/48667424257) passed 216 Chromium scenarios and two additional visual scenarios on the exact candidate.
+- [ ] Review the 11 winner changes and other outcome differences. Physical device and Safari checks remain open. See [handoff evidence](handoff.md).
 - [ ] No new rule or record-sheet verification in this migration. Existing unresolved items remain open.

@@ -10,7 +10,7 @@
 
 ## Current engineering priorities
 
-1. Fix engine errors before visual work. Finish v1.28 browser verification and review physical attack sequencing and the changed outcomes. All declared physical attacks roll to hit before damage. Resolve each successful hit's location and effects before rolling the next location. A previously declared reciprocal attack survives loss of the attacking limb.
+1. Fix engine errors before visual work. The v1.28 Chromium suite passed on GitHub. Review physical attack sequencing and the changed outcomes before release. All declared physical attacks roll to hit before damage. Resolve each successful hit's location and effects before rolling the next location. A previously declared reciprocal attack survives loss of the attacking limb.
 2. Preserve 3–5 units per side, equal tonnage, the 34 × 16 board, reversible orders and the existing movement forecasts. Verify official rules, errata and record sheets when changing mechanics. Record page references, tests and uncertainties. Keep private manuals, scans, extracted text, reference artwork and credentials outside Git.
 3. Refine continuous terrain first. Keep overhead and oblique views, natural boundaries and readable overlays. Aim for one terrain type visually occupying roughly 70–80% of a boundary hex. The board data determines gameplay. Rendering and previews must consume no game dice.
 4. Next come independent faction and paint choices, additional Inner Sphere variants including the Atlas, then Clan machines such as the Timber Wolf and Mad Dog. Verify technology and sheets before implementation. The user has left BV balancing and the final sprite and portrait styles undecided.

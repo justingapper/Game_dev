@@ -29,8 +29,16 @@ The candidate was replayed twice from separate working copies. Counts above are 
 | v1.28 source ZIP | `60b13d21538bd625a92e0ba3f62789180b6be0aed9f1caaae8b29ea87dccf9fd` |
 | v1.28 standalone | `d560a586ead1694d25a241bb09dad92beb16f7b51e33f50b4b41b5b6378d1bfa` |
 
+## GitHub verification
+
+[Development checks run 48667424257](https://github.com/justingapper/Game_dev/actions/runs/48667424257) passed on [commit 6bc0b25](https://github.com/justingapper/Game_dev/commit/6bc0b251efc5fb65ac87d516fa828fd75add39bf). The test-only workflow runs on pushes to `develop` with read-only repository permissions. It has no deployment step.
+
+- The unit, battle and browser steps each rebuilt the same standalone SHA-256 shown above. All 569 Node tests passed with zero skips. All 72 Python tests, seven board hashes and 32 battles with 1,480 checkpoint restores passed.
+- Playwright with Chromium 160.0.8195.19 passed 78 of 78 scripts covering 216 scenarios, plus the separate visual script covering two more. All 218 scenarios passed. This supersedes the partial browser results in the original v1.28 report.
+- The local environment lacked Chromium and its browser download returned HTTP 403. GitHub ran the full suite successfully. The runner warned that three setup actions targeting Node 20 ran on Node 24. Review action versions during CI maintenance.
+
 ## Remaining checks
 
-1. Run `python3 run.py browser` on a machine with Chromium. The local manifest validated 78 scripts for 216 scenarios, plus a separate two-viewport test. Chromium was unavailable locally and the Playwright browser download returned HTTP 403. No fresh local browser pass. The archived v1.28 report records 35 of 78 scripts and 83 scenarios. The v1.27 report records all 77 scripts and 214 scenarios.
-2. Review changes in both battle fixtures and establish a release check for the exact candidate, including the browser results. Historical release gates refer to older versions. Check touch behavior on a physical iPhone and Safari separately.
+1. Check touch behavior on a physical iPhone and Safari. The browser tests use emulated viewports.
+2. Review changes in both battle fixtures and establish a release check for the exact candidate, including the browser results. Historical release gates refer to older versions.
 3. Continue the [rules audit](rules-checklist.md). Indirect fire, additional physical attacks, displacement, some heat and piloting checks, water interactions and broader AI benchmarking remain open. The import did not perform a new rules or record-sheet audit. Follow [the project priorities](../AGENTS.md).

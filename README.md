@@ -3,6 +3,8 @@
 **Development source · v1.28 candidate**
 Use `develop` as the base for Codex work. The [release branch](https://github.com/justingapper/Game_dev/tree/main) and the root `index.html` still contain v1.27. Build the candidate from the modules to see the latest changes.
 
+[Verified development build](https://github.com/justingapper/Game_dev/actions/runs/48667424257) · 569 Node tests · 32 seeded battles · 218 Chromium scenarios
+
 ## Build and play
 
 From the repository root with Python 3.10 or newer, run
